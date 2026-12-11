@@ -511,7 +511,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const markers = {};
 TRAILS.forEach(t => {
   const icon = L.divIcon({className:"", html:'<div class="marker-pin" style="width:13px;height:13px;background:'+COLORS[t.cat]+'"></div>', iconSize:[13,13], iconAnchor:[7,7]});
-  const m = L.marker([t.lat, t.lon], {icon}).addTo(map);
+  const m = L.marker([t.lat, t.lon], {icon, title:t.name, alt:t.name}).addTo(map);
   const markerElement = m.getElement();
   if (markerElement) markerElement.dataset.trailId = t.id;
   m.bindPopup('<b>'+t.name+'</b><br>'+t.town+'<br><span id="pop-'+t.id+'">Modeled snow: loading</span><br><a href="#t-'+t.id+'">Details below</a>');
