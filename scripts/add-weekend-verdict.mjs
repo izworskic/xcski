@@ -50,8 +50,9 @@ const panel = [
   '</aside>'
 ].join("\n");
 
+const noScript = '<noscript><p class="xc-noscript">Map and interactive trail selection require JavaScript. The 61 trail cards and their operator / land-manager links remain available below.</p></noscript>';
 const wrappedMap = '<section class="xc-map-decision" aria-label="Michigan XC map and selected-trail decision"><div class="xc-map-column">' +
-  mapBlock[0] + '</div>' + panel + '</section>';
+  mapBlock[0] + noScript + '</div>' + panel + '</section>';
 html = html.replace(mapBlock[0], wrappedMap);
 
 const scriptEnd = html.lastIndexOf("</script>");
