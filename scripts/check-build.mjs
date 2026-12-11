@@ -20,6 +20,7 @@ const fail = m => { throw new Error(m); };
 if (!html.includes('<link rel="canonical" href="https://xcski.chrisizworski.com/">')) fail('canonical owner changed');
 if (!html.includes('id="xc-weekend-planner"') || !html.includes('id="xc-verdict"')) fail('map-adjacent deterministic weekend verdict missing');
 if (html.indexOf('<div id="map"') < 0 || html.indexOf('id="xc-weekend-planner"') < html.indexOf('<div id="map"')) fail('map must precede the selected-trail verdict panel');
+if (html.indexOf('class="ski-board-shell"') < html.indexOf('id="xc-weekend-planner"')) fail('map and selected-trail verdict must precede the statewide decision board');
 if (!html.includes('window.XC_TRAILS = TRAILS') || !html.includes('window.XC_MAP = map') || !html.includes('window.XC_MARKERS = markers')) fail('actual map and all 61 trail markers must be exposed to the verdict controller');
 if (!weekendJs.includes('function deriveVerdict') || !weekendJs.includes('function snapshotFreshness') || !weekendJs.includes('marker.on("click"')) fail('deterministic verdict, snapshot freshness or map selection controller missing');
 if (!weekendCss.includes('.xc-map-decision') || !weekendCss.includes('.marker-pin.is-selected')) fail('map-first selected-trail visual treatment missing');
