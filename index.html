@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Northern Michigan Cross Country Ski Trails | Map and Live Snow Conditions</title>
-<meta name="description" content="Interactive map and guide to 48 cross country ski trail systems in northern Michigan, from the Vasa Pathway to Black Mountain, with live snow depth, new snowfall, and temperature at every trailhead.">
+<title>Michigan Cross Country Ski Trails | Statewide Map and Modeled Snow Signals</title>
+<meta name="description" content="Interactive map and guide to 61 Michigan cross-country ski trail systems, with modeled snow analysis, separate weekend forecasts, and official operator status links.">
 <link rel="canonical" href="https://xcski.chrisizworski.com/">
 <link rel="author" href="https://chrisizworski.com/chris-izworski/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Northern Michigan Cross Country Ski Trails">
-<meta property="og:description" content="48 trail systems, one map. Groomed centers, volunteer pathways, and backcountry loops with live snow depth at every trailhead.">
+<meta property="og:description" content="61 Michigan trail systems, one map. Modeled snow analysis and weekend forecasts remain separate from operator-reported trail status.">
 <meta property="og:url" content="https://xcski.chrisizworski.com/">
 <meta property="og:image" content="https://xcski.chrisizworski.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Northern Michigan Cross Country Ski Trails">
-<meta name="twitter:description" content="48 trail systems, one map, live snow depth at every trailhead.">
+<meta name="twitter:description" content="61 Michigan trail systems on one map, with modeled snow analysis and operator status links.">
 <meta name="twitter:image" content="https://xcski.chrisizworski.com/og.png">
 <meta name="author" content="Chris Izworski">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -127,7 +127,7 @@ footer a{color:var(--track)}
 <article class="card" id="t-forbush" data-cat="groomed" data-lit="0" data-rentals="1" data-skate="1">
 <div class="card-top"><h3>Forbush Corner Nordic</h3><span class="town">Frederic</span></div>
 <div class="chips"><span class="chip chip-km">30+ km</span><span class="chip chip-style">Skate + classic</span><span class="chip chip-cat">Groomed</span><span class="chip chip-rentals">Rentals</span><span class="chip chip-fee">Day pass</span></div>
-<div class="ledger" data-id="forbush"><span class="ledger-wait">Live snow loads in winter</span></div>
+<div class="ledger" data-id="forbush"><span class="ledger-wait">Modeled snow analysis loads in winter</span></div>
 <p class="desc">A nonprofit nordic center a quarter mile east of I-75 at exit 264, groomed with Pisten Bully cats and backed by a snowmaking loop that runs whenever it is cold enough. Widely considered the best corduroy in the Lower Peninsula, with a pro shop, rentals, and lessons.</p>
 <div class="card-actions"><button class="map-btn" data-id="forbush" type="button">Show on map</button><a class="ext" href="https://www.forbushcorner.com/" target="_blank" rel="noopener">Trail info</a></div>
 </article>
@@ -511,7 +511,7 @@ const markers = {};
 TRAILS.forEach(t => {
   const icon = L.divIcon({className:"", html:'<div class="marker-pin" style="width:13px;height:13px;background:'+COLORS[t.cat]+'"></div>', iconSize:[13,13], iconAnchor:[7,7]});
   const m = L.marker([t.lat, t.lon], {icon}).addTo(map);
-  m.bindPopup('<b>'+t.name+'</b><br>'+t.town+'<br><span id="pop-'+t.id+'">Snow: loading</span><br><a href="#t-'+t.id+'">Details below</a>');
+  m.bindPopup('<b>'+t.name+'</b><br>'+t.town+'<br><span id="pop-'+t.id+'">Modeled snow: loading</span><br><a href="#t-'+t.id+'">Details below</a>');
   markers[t.id] = m;
 });
 document.querySelectorAll(".map-btn").forEach(b => b.addEventListener("click", () => {
@@ -573,16 +573,16 @@ function read(depth, new3, temp, offMonth) {
       const el = document.querySelector('.ledger[data-id="' + t.id + '"]');
       if (el) {
         el.className = "ledger on s-" + cls;
-        el.innerHTML = '<span class="figs"><span>Base <b>' + depth.toFixed(1) + '"</b></span><span>72h new <b>' + new3.toFixed(1) + '"</b></span><span>Now <b>' + Math.round(temp) + '&deg;F</b></span></span><span class="read">' + txt + '</span>';
+        el.innerHTML = '<span class="figs"><span>Modeled depth <b>' + depth.toFixed(1) + '"</b></span><span>Modeled 72h new <b>' + new3.toFixed(1) + '"</b></span><span>Modeled temp <b>' + Math.round(temp) + '&deg;F</b></span></span><span class="read">' + txt + '</span>';
       }
       const pop = document.getElementById("pop-" + t.id);
-      if (pop) pop.textContent = 'Base ' + depth.toFixed(1) + '", ' + Math.round(temp) + 'F';
+      if (pop) pop.textContent = 'Modeled depth ' + depth.toFixed(1) + '", ' + Math.round(temp) + 'F';
     });
     depths.sort((a, b) => a - b);
     const med = depths.length ? depths[Math.floor(depths.length / 2)] : 0;
     const [cls, txt] = read(med, 0, 32, offMonth);
     const st = document.getElementById("status-text");
-    st.textContent = "Region: " + (cls === "off" ? "off season, season typically runs late December to mid March" : txt.toLowerCase() + " Median trailhead base " + med.toFixed(1) + '".');
+    st.textContent = "Region: " + (cls === "off" ? "off season, season typically runs late December to mid March" : txt.toLowerCase() + " Median modeled depth " + med.toFixed(1) + '".');
     const dotColors = {off:"#9aa9b4", none:"#a56458", thin:"#c99b3f", fair:"#5f8fb0", good:"#20618e", deep:"#0f3552"};
     document.querySelector("#region-status .dot").style.background = dotColors[cls];
   } catch (e) {
