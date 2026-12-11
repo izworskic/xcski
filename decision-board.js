@@ -52,10 +52,10 @@
     return {
       href,
       className: live ? "live" : source.sourceClass === "operator-direct" ? "operator" : source.sourceClass === "land-manager-reference" ? "manager" : "reference",
-      label: live ? "Live grooming source linked" : (source.label || "Status source"),
+      label: live ? (source.currentIngested === true ? "Authorized live grooming data" : "Grooming source link only") : (source.label || "Status source"),
       provider: source.provider || "Operator / land manager",
       note: live && !source.currentIngested
-        ? "Current provider values are not ingested until authorized API access is active."
+        ? "Link only. Current provider values are not ingested here; open the source and inspect its report date and status."
         : source.sourceClass === "operator-direct"
           ? "Direct operator source; current grooming still requires verification."
           : source.sourceClass === "land-manager-reference"
@@ -123,8 +123,8 @@
 
           <div class="ski-pick-metrics">
             <span><b>${row.depth.toFixed(1)}"</b><small>modeled base</small></span>
-            <span><b>${row.snow24.toFixed(1)}"</b><small>24h snow</small></span>
-            <span><b>${row.snow72.toFixed(1)}"</b><small>72h snow</small></span>
+            <span><b>${row.snow24.toFixed(1)}"</b><small>modeled past 24h</small></span>
+            <span><b>${row.snow72.toFixed(1)}"</b><small>modeled past 72h</small></span>
             <span><b>${Math.round(row.temp)}°</b><small>now</small></span>
             <span><b>${Math.round(row.maxToday)}°</b><small>today high</small></span>
             <span><b>${row.snowTomorrow.toFixed(1)}"</b><small>tomorrow snow</small></span>
@@ -222,6 +222,7 @@
       let weather = await weatherResponse.json();
       if (!Array.isArray(weather)) weather = [weather];
 
+      const forecastReceivedAt = Date.now();
       const rows = TRAILS.map((trail, index) => {
         const d = weather[index];
         if (!d) return null;
@@ -238,16 +239,19 @@
           storm: XC_FORECAST.stormWindow(d),
           profile: trailProfile(trail),
           source,
+          forecastReceivedAt,
           confidence: XC_INTEL.confidence(source, trail)
         };
       }).filter(Boolean);
       if (!rows.length) throw new Error("no trail weather returned");
 
-      const updated = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", hour: "numeric", minute: "2-digit" }).format(now);
-      const liveSources = rows.filter(r => r.source?.kind === "live-grooming-platform").length;
+      const updated = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", dateStyle: "medium", hour: "numeric", minute: "2-digit" }).format(new Date(forecastReceivedAt));
+      const linkOnlySources = rows.filter(r => r.source?.kind === "live-grooming-platform" && r.source?.currentIngested !== true).length;
       const freshness = document.getElementById("ski-board-freshness");
-      if (freshness) freshness.textContent = `Weather updated ${updated} ET · Open-Meteo 8-day forecast · day-over-day compares the same local hour · ${rows.length}/${TRAILS.length} trail status sources audited · ${liveSources} live-platform handoff${liveSources === 1 ? "" : "s"}`;
+      if (freshness) freshness.textContent = `Forecast received ${updated} ET · Open-Meteo 8-day model · ${rows.length}/${TRAILS.length} trail status sources audited · ${linkOnlySources} operator-platform link${linkOnlySources === 1 ? "" : "s"} only; no values ingested`;
 
+      window.XC_WEEKEND_ROWS = rows;
+      window.XC_WEEKEND_VERDICT?.setRows(rows);
       forecastOutlook(rows);
       wireInteractions(rows);
       if (offSeason) renderOffSeason(rows, registry);
@@ -260,6 +264,8 @@
     } catch (error) {
       console.warn("Michigan Nordic Board unavailable:", error);
       setState("Live board temporarily unavailable");
+      window.XC_WEEKEND_ROWS = [];
+      window.XC_WEEKEND_VERDICT?.setRows([]);
       const list = document.getElementById("ski-board-list");
       if (list) list.innerHTML = '<div class="ski-preseason"><strong>The live intelligence layer could not load.</strong><p>The trail directory and official status links remain available below. The engine does not substitute stale values.</p><a href="#map">Use the trail map</a></div>';
     }

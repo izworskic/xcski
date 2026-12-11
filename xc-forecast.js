@@ -34,12 +34,14 @@
     if (!date || !(d?.daily?.time || []).includes(date)) return null;
     const row = XC_INTEL.analyzeWeatherAt(d, `${date}T12:00`);
     const di = d.daily.time.indexOf(date);
+    const snowCm = d.daily.snowfall_sum?.[di];
+    const rainMm = d.daily.rain_sum?.[di];
     return {
       ...row,
       date,
       label: dayLabel(date),
-      dailySnow: inchFromCm(d.daily.snowfall_sum?.[di] || 0),
-      dailyRain: inchFromMm(d.daily.rain_sum?.[di] || 0)
+      dailySnow: Number.isFinite(snowCm) ? inchFromCm(snowCm) : null,
+      dailyRain: Number.isFinite(rainMm) ? inchFromMm(rainMm) : null
     };
   }
 

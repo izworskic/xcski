@@ -1,0 +1,83 @@
+name: Michigan XC weekend verdict rendered acceptance
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "scripts/build.mjs"
+      - "scripts/add-decision-board.mjs"
+      - "scripts/expand-statewide.mjs"
+      - "decision-board.js"
+      - "decision-board.css"
+      - "weekend-verdict.js"
+      - "xc-forecast.js"
+      - "grooming-sources.json"
+      - "live-ingestion/providers.json"
+      - "sitemap.xml"
+      - "package.json"
+      - "tests/weekend-verdict.test.cjs"
+      - "scripts/check-weekend-verdict.cjs"
+      - "scripts/xc-weekend-browser-acceptance.cjs"
+      - ".github/workflows/xc-weekend-browser-qa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/build.mjs"
+      - "scripts/add-decision-board.mjs"
+      - "scripts/expand-statewide.mjs"
+      - "decision-board.js"
+      - "decision-board.css"
+      - "weekend-verdict.js"
+      - "xc-forecast.js"
+      - "grooming-sources.json"
+      - "live-ingestion/providers.json"
+      - "sitemap.xml"
+      - "package.json"
+      - "tests/weekend-verdict.test.cjs"
+      - "scripts/check-weekend-verdict.cjs"
+      - "scripts/xc-weekend-browser-acceptance.cjs"
+      - ".github/workflows/xc-weekend-browser-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rendered-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm test
+      - name: Install isolated browser QA dependencies
+        run: |
+          mkdir -p /tmp/xc-browser-qa
+          cd /tmp/xc-browser-qa
+          npm init -y
+          npm install playwright@1.58.2 axe-core@4.10.3
+          npx playwright install --with-deps chromium
+      - name: Serve exact built artifact
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/xc-preview.log 2>&1 &
+          echo $! >/tmp/xc-preview.pid
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/xc-preview.log
+          exit 1
+      - name: Render map, verdict and directory at four widths
+        env:
+          NODE_PATH: /tmp/xc-browser-qa/node_modules
+          XC_BASE_URL: http://127.0.0.1:4173/
+        run: node scripts/xc-weekend-browser-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: michigan-xc-weekend-rendered-acceptance
+          path: artifacts/xc-weekend-browser/
+          if-no-files-found: warn

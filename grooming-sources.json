@@ -8,16 +8,26 @@
       "kind": "live-grooming-platform",
       "url": "https://www.nordic-pulse.com/centres/US/MI/Forbush-Corner-Nordic",
       "integration": "link-only-until-authorized-api",
-      "coverage": ["grooming-report", "last-groomed", "trail-level-grooming"],
-      "label": "Live grooming source available",
-      "note": "Nordic Pulse publishes current grooming reports for Forbush Corner. This site links to that source but does not scrape or redistribute Nordic Pulse data. API ingestion can be enabled only with approved access."
+      "coverage": [
+        "grooming-report",
+        "last-groomed",
+        "trail-level-grooming"
+      ],
+      "label": "Nordic Pulse link only",
+      "note": "The Nordic Pulse page is linked as an operator-status source. This site does not scrape or redistribute provider data; visitors must inspect the report date and current status directly. API ingestion requires provider-authorized access."
     },
     "noque": {
       "provider": "Nordic Pulse",
       "kind": "live-grooming-platform",
       "url": "https://nordic-pulse.com/centres/US/MI/Forestville-Noque-Trails",
       "integration": "link-only-until-authorized-api",
-      "coverage": ["grooming-report", "last-groomed", "last-trackset", "trail-level-grooming", "percent-groomed"],
+      "coverage": [
+        "grooming-report",
+        "last-groomed",
+        "last-trackset",
+        "trail-level-grooming",
+        "percent-groomed"
+      ],
       "label": "Live grooming source available",
       "note": "Nordic Pulse publishes current grooming and trackset reports for Forestville and Noque Trail. This site links to that source but does not ingest current values until provider-authorized API access is active."
     },
@@ -26,7 +36,13 @@
       "kind": "live-grooming-platform",
       "url": "https://nordic-pulse.com/centres/US/MI/Swedetown-Ski-Trails",
       "integration": "link-only-until-authorized-api",
-      "coverage": ["grooming-report", "last-groomed", "last-trackset", "trail-level-grooming", "percent-groomed"],
+      "coverage": [
+        "grooming-report",
+        "last-groomed",
+        "last-trackset",
+        "trail-level-grooming",
+        "percent-groomed"
+      ],
       "label": "Live grooming source available",
       "note": "Nordic Pulse publishes current grooming and trackset reports for Swedetown Trails. This site links to that source but does not ingest current values until provider-authorized API access is active."
     }
