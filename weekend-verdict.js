@@ -54,9 +54,12 @@
     if (!Number.isFinite(stamp) || stamp > current) {
       return { state: "unverified", ageSeconds: null, freshSeconds: null, label: "UNVERIFIED · model timestamp missing, invalid or in the future" };
     }
-    const configured = Number(cache && cache.freshSeconds);
-    const freshSeconds = Number.isFinite(configured) && configured > 0 ? configured : 600;
     const ageSeconds = Math.max(0, (current - stamp) / 1000);
+    const configured = Number(cache && cache.freshSeconds);
+    if (!Number.isFinite(configured) || configured <= 0) {
+      return { state: "unverified", ageSeconds: ageSeconds, freshSeconds: null, label: "UNVERIFIED · cache refresh target unavailable · model snapshot age " + formatAge(ageSeconds) };
+    }
+    const freshSeconds = configured;
     const state = ageSeconds > freshSeconds ? "stale" : "fresh";
     return {
       state: state,
