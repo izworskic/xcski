@@ -112,7 +112,7 @@ test("the built page places the full map before the decision panel and exposes a
   assert.match(build, /window\.XC_MARKERS = markers/);
   assert.match(weekendScript, /marker\.on\("click"/);
   assert.match(weekendScript, /XC_SELECT_TRAIL/);
-  assert.match(build, /https:\\/\\/chrisizworski\\.com\\/michigan-cross-country-skiing\\//, "map owner links back to canonical search guide");
+  assert.ok(build.includes("https://chrisizworski.com/michigan-cross-country-skiing/"), "map owner links back to canonical search guide");
   assert.equal((build.match(/class="card"/g) || []).length, 61);
 });
 
