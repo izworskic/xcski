@@ -11,10 +11,23 @@ const data = build.match(/const TRAILS = (\[[\s\S]*?\]);\nconst COLORS/);
 assert.ok(data, "built page must expose its actual Michigan dataset");
 const trails = JSON.parse(data[1]);
 const trailIds = trails.map(trail => trail.id);
+const schema = JSON.parse(build.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/)[1]);
+const schemaTrails = schema["@graph"].find(node => node["@type"] === "ItemList");
+const schemaPage = schema["@graph"].find(node => node["@type"] === "WebPage");
+const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+
 const sample = { trailId: "forbush", knownTrailIds: trailIds, report: "open", reportTime: at(2), operatorConfirmed: true, forecastChecked: true, now };
 
 
 const fixtures = require("./fixtures/weekend-verdict.json");
+test("structured data and sitemap match the complete 61-trail statewide page", () => {
+  assert.equal(schemaTrails.numberOfItems, 61);
+  assert.equal(schemaTrails.itemListElement.length, 61);
+  assert.deepEqual(schemaTrails.itemListElement.map(entry => entry.item.url.split("/").filter(Boolean).at(-1)), trailIds);
+  assert.equal(schemaPage.dateModified, "2026-12-11");
+  assert.match(sitemap, /<lastmod>2026-12-11<\\/lastmod>/);
+});
+
 test("the PR #2252 deterministic GO / CAUTION / NO-GO fixture matrix is preserved on the 61-trail catalog", () => {
   const fixtureNow = Date.parse(fixtures.now);
   assert.equal(fixtures.cases.length, 12);
