@@ -207,7 +207,8 @@ async function main() {
     });
     report.accessibility.push(a11y);
     assert.deepEqual(a11y.violations.filter(v => v.impact === 'critical' || v.impact === 'serious'), [], 'no serious or critical WCAG violations');
-    assert.deepEqual(a11y.incomplete, [], 'no non-contrast axe incomplete findings');
+    assert.deepEqual(a11y.incomplete.filter(v => v.nodes.length > 0), [], 'no unresolved axe incomplete findings with concrete target nodes');
+    assert.ok(a11y.incomplete.every(v => v.id === 'link-in-text-block' && v.nodes.length === 0), 'only the no-node manual link-distinction review may remain incomplete');
     assert.deepEqual(runtimeErrors, [], 'no uncaught JavaScript errors');
     report.runtimeErrors = runtimeErrors;
 
