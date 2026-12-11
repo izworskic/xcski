@@ -202,6 +202,21 @@
       return verdict;
     }
 
+    function updateMarkerSelection() {
+      Object.keys(markers).forEach(function (trailId) {
+        const marker = markers[trailId];
+        const element = marker && marker.getElement ? marker.getElement() : null;
+        const pin = element && element.querySelector(".marker-pin");
+        if (pin) pin.classList.toggle("is-selected", trailId === selectedTrailId);
+      });
+    }
+
+    function renderAll() {
+      const result = renderVerdict();
+      updateMarkerSelection();
+      return result;
+    }
+
     function renderModel() {
       const trail = selectedTrail();
       if (!trail) {
@@ -252,7 +267,7 @@
       if (changed) resetEvidence();
       selectedTrailNode.textContent = trail.name + " · " + trail.town;
       renderOperatorSource(trail);
-      renderVerdict();
+      renderAll();
       renderModel();
 
       const marker = markers[trailId];
@@ -262,65 +277,34 @@
           const allButton = doc.querySelector('.bar .f[data-filter="all"]');
           if (allButton) allButton.click();
         }
-        const location = trails.find(function (item) { return item.id === trailId; });
-        map.flyTo([location.lat, location.lon], Math.max(map.getZoom(), 10), { duration: 0.45 });
+        map.flyTo([trail.lat, trail.lon], Math.max(map.getZoom(), 10), { duration: 0.45 });
         marker.openPopup();
       }
+      if (typeof win.requestAnimationFrame === "function") win.requestAnimationFrame(updateMarkerSelection);
       return true;
     }
 
-    trailSelect.addEventListener("change", function () { selectTrail(trailSelect.value, { fromMarker: false }); });
+    win.XC_SELECT_TRAIL = function (trailId, options) {
+      return selectTrail(trailId, options);
+    };
+
+    trailSelect.addEventListener("change", function () { win.XC_SELECT_TRAIL(trailSelect.value, { fromMarker: false }); });
     [reportSelect, reportTime, operatorCurrent, forecastCheck].forEach(function (control) {
-      control.addEventListener("change", renderVerdict);
+      control.addEventListener("change", renderAll);
     });
     $("xc-reset").addEventListener("click", function () {
       resetEvidence();
-      renderVerdict();
+      renderAll();
     });
 
     Object.keys(markers).forEach(function (trailId) {
       const marker = markers[trailId];
       if (marker && typeof marker.on === "function") {
-        marker.on("click", function () { selectTrail(trailId, { fromMarker: true }); });
+        marker.on("click", function () { win.XC_SELECT_TRAIL(trailId, { fromMarker: true }); });
       }
     });
     doc.querySelectorAll(".map-btn").forEach(function (button) {
-      button.addEventListener("click", function () { selectTrail(button.dataset.id, { fromMarker: false }); });
-    });
-
-    function updateMarkerSelection() {
-      Object.keys(markers).forEach(function (trailId) {
-        const marker = markers[trailId];
-        const element = marker && marker.getElement ? marker.getElement() : null;
-        const pin = element && element.querySelector(".marker-pin");
-        if (pin) pin.classList.toggle("is-selected", trailId === selectedTrailId);
-      });
-    }
-
-    const originalRenderVerdict = renderVerdict;
-    function renderAll() {
-      originalRenderVerdict();
-      updateMarkerSelection();
-    }
-    [reportSelect, reportTime, operatorCurrent, forecastCheck].forEach(function (control) {
-      control.removeEventListener("change", renderVerdict);
-      control.addEventListener("change", renderAll);
-    });
-    $("xc-reset").addEventListener("click", renderAll);
-
-    const originalSelectTrail = selectTrail;
-    win.XC_SELECT_TRAIL = function (trailId, options) {
-      const result = originalSelectTrail(trailId, options);
-      renderAll();
-      return result;
-    };
-    // Marker clicks use the same public selection path as the trail selector.
-    Object.keys(markers).forEach(function (trailId) {
-      const marker = markers[trailId];
-      if (marker && typeof marker.off === "function") {
-        marker.off("click");
-        marker.on("click", function () { win.XC_SELECT_TRAIL(trailId, { fromMarker: true }); });
-      }
+      button.addEventListener("click", function () { win.XC_SELECT_TRAIL(button.dataset.id, { fromMarker: false }); });
     });
 
     observedSummary.textContent = "No direct trail-level snow observation is ingested in this tool. Dated NWS station snowfall reports are observed station measurements, not trail-base or grooming measurements.";
