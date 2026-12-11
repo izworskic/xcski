@@ -55,9 +55,10 @@ const panel = [
   '</aside>'
 ].join("\n");
 
+const mapFallback = '<p id="xc-map-fallback" class="xc-map-fallback" role="status">Map tiles are loading. If they do not appear, the 61 trail entries and operator links below remain usable; choose a trail from the selector.</p>';
 const noScript = '<noscript><p class="xc-noscript">Map and interactive trail selection require JavaScript. The 61 trail cards and their operator / land-manager links remain available below.</p></noscript>';
 const wrappedMap = '<section class="xc-map-decision" aria-label="Michigan XC map and selected-trail decision"><div class="xc-map-column">' +
-  mapBlock[0] + noScript + '</div>' + panel + '</section>';
+  mapBlock[0] + mapFallback + noScript + '</div>' + panel + '</section>';
 html = html.replace(mapBlock[0], wrappedMap);
 const mapSectionClose = "</aside></section>";
 const mapSectionEnd = html.indexOf(mapSectionClose, html.indexOf('<section class="xc-map-decision"'));
@@ -116,7 +117,7 @@ const css = [
   '.xc-overview-link{display:inline-block;margin-top:5px;font-size:13px}',
   '.marker-pin.is-selected{outline:3px solid #fff;box-shadow:0 0 0 5px #bd7a20,0 2px 8px rgba(0,0,0,.45);transform:scale(1.18)}',
   '.xc-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}',
-  '.xc-noscript{margin:10px 0;padding:10px 12px;border:1px solid #b28a3d;border-radius:8px;background:#fff7e7;color:#5b4212;font-size:13px}',
+  '.xc-noscript,.xc-map-fallback{margin:10px 0;padding:10px 12px;border:1px solid #b28a3d;border-radius:8px;background:#fff7e7;color:#5b4212;font-size:13px}',
   '.xc-weekend-planner :focus-visible{outline:3px solid #bd7a20;outline-offset:3px}',
   '@media(max-width:980px){.xc-map-decision{grid-template-columns:minmax(0,1fr)}.xc-map-column #map{height:500px}.xc-weekend-planner{max-width:none}}',
   '@media(max-width:640px){.xc-map-decision{padding:12px 12px 0;gap:12px}.xc-map-column #map{height:420px;min-height:360px}.xc-weekend-planner{padding:15px}.xc-check-fields{grid-template-columns:1fr}.xc-weekend-heading h2{font-size:25px}}',
