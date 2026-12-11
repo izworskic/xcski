@@ -2,7 +2,7 @@ name: XC CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/michigan-xc-weekend-consolidation]
   pull_request:
     branches: [main]
 
