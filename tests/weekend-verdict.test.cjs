@@ -24,7 +24,7 @@ test("the PR #2252 deterministic GO / CAUTION / NO-GO fixture matrix is preserve
     assert.equal(result.ageHours, fixture.ageHours, fixture.id + " report age");
   }
 });
-\ntest("fresh user-confirmed operator report plus forecast/access check supports planning only", () => {
+test("fresh user-confirmed operator report plus forecast/access check supports planning only", () => {
   const result = deriveVerdict(sample);
   assert.equal(result.state, "go");
   assert.equal(result.ageHours, 2);
