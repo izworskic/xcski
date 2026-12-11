@@ -55,7 +55,7 @@ function page(region) {
   const title = `${region.title} XC Ski Conditions | Michigan Nordic Board`;
   const description = `${region.title} cross-country ski conditions with live snow score, modeled surface timing, best time of day, confidence, and official status links.`.slice(0,158);
   const itemList = region.trails.map((trail, i) => ({ '@type':'ListItem', position:i+1, url:`https://xcski.chrisizworski.com/trails/${trail.id}/`, name:trail.name }));
-  const schema = { '@context':'https://schema.org', '@type':'CollectionPage', name:title, url, description, mainEntity:{ '@type':'ItemList', numberOfItems:region.trails.length, itemListElement:itemList } };
+  const schema = { '@context':'https://schema.org', '@type':'CollectionPage', name:title, url, description, dateModified:'2026-12-11', mainEntity:{ '@type':'ItemList', numberOfItems:region.trails.length, itemListElement:itemList } };
   const cards = region.trails.map(trail => {
     const source = registry.sources?.[trail.id];
     const sourceLabel = source?.kind === 'live-grooming-platform' ? `${source.provider} live source linked` : source?.provider || 'Status source audited';
