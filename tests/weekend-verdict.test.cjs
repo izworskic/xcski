@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const js=fs.readFileSync("weekend-verdict.js","utf8");
+const html=fs.readFileSync("index.html","utf8");
+assert.match(html,/src="\/weekend-verdict\.js"/);
+assert.match(js,/Observed snowfall/);
+assert.match(js,/Weekend forecast/);
+assert.match(js,/not observed snow/);
+assert.match(js,/Missing operator reports are unverified/);
+assert.match(js,/insertAdjacentElement\("afterend",root\)/);
+console.log("weekend verdict source separation and map-adjacent placement: 6 assertions passed");
