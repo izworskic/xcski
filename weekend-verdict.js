@@ -278,7 +278,10 @@
           const allButton = doc.querySelector('.bar .f[data-filter="all"]');
           if (allButton) allButton.click();
         }
-        map.flyTo([trail.lat, trail.lon], Math.max(map.getZoom(), 10), { duration: 0.45 });
+        const targetZoom = Math.max(map.getZoom(), 10);
+        const reduceMotion = win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion) map.setView([trail.lat, trail.lon], targetZoom);
+        else map.flyTo([trail.lat, trail.lon], targetZoom, { duration: 0.45 });
         marker.openPopup();
       }
       if (typeof win.requestAnimationFrame === "function") win.requestAnimationFrame(updateMarkerSelection);
