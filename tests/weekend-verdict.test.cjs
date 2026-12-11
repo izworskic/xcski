@@ -86,8 +86,9 @@ test("the built page places the full map before the decision panel and exposes a
   assert.match(build, /window\.XC_TRAILS = TRAILS/);
   assert.match(build, /window\.XC_MAP = map/);
   assert.match(build, /window\.XC_MARKERS = markers/);
-  assert.match(build, /marker\.on\("click"/);
-  assert.match(build, /XC_SELECT_TRAIL/);
+  const script = fs.readFileSync("dist/weekend-verdict.js", "utf8");
+  assert.match(script, /marker\.on\("click"/);
+  assert.match(script, /XC_SELECT_TRAIL/);
   assert.equal((build.match(/class="card"/g) || []).length, 61);
 });
 
@@ -95,7 +96,7 @@ test("observed snowfall, modeled current conditions and forecast are separate ev
   assert.match(build, /Observed snowfall/);
   assert.match(build, /Modeled conditions now/);
   assert.match(build, /Weekend forecast/);
-  const script = fs.readFileSync("dist/weekend-verdict.js", "utf8");
+  assert.match(build, /Map and interactive trail selection require JavaScript/);
   assert.match(script, /No direct trail-level snow observation is ingested/);
   assert.match(script, /These are modeled values, not direct observations/);
   assert.match(script, /weekend\.summary/);
