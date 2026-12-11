@@ -51,7 +51,7 @@ html = html.slice(0, navEnd) + newNavLinks + html.slice(navEnd);
 html = html.replace('<h1>Northern Michigan<br>Cross Country Ski Trails</h1>', '<h1>Michigan<br>Cross Country Ski Trails</h1>');
 html = html.replace(/<p class="thesis">[\s\S]*?<\/p>/, '<p class="thesis">Sixty-one cross-country ski systems across Michigan on one decision map: Southeast Michigan snowmaking, Lake Michigan snowbelts, northern Lower Peninsula classics, and the major Nordic networks of the Upper Peninsula, each with live weather intelligence and a direct status-source handoff.</p>');
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Michigan Cross Country Ski Trails | Statewide Map and Live Snow Conditions</title>');
-html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Statewide Michigan cross-country ski conditions for 61 trail systems, with live snow intelligence, surface timing, regional boards, maps, and official status sources.">');
+html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Statewide Michigan cross-country ski conditions for 61 trail systems, with modeled snow analysis, separate weekend forecasts, surface timing, regional boards, maps, and official status sources.">');
 html = html.replaceAll('Map of northern Michigan cross country ski trail systems', 'Map of Michigan cross country ski trail systems');
 html = html.replace('>All 48</button>', '>All 61</button>');
 html = html.replace('setView([45.05, -84.95], 7)', 'setView([44.8, -85.7], 6)');
@@ -70,8 +70,8 @@ if (!website || !webpage || !itemList) throw new Error('Expected schema graph no
 website.name = 'Michigan Cross Country Ski Trails';
 webpage.name = 'Michigan Cross Country Ski Trails Map and Live Conditions';
 webpage.about = 'Cross country skiing in Michigan';
-webpage.description = 'A statewide interactive map and guide to 61 Michigan cross-country ski trail systems with live snow intelligence, surface timing and official status-source handoffs.';
-webpage.dateModified = '2026-09-13';
+webpage.description = 'A statewide interactive map and guide to 61 Michigan cross-country ski trail systems with modeled snow analysis, separate forecasts, surface timing and official status-source handoffs.';
+webpage.dateModified = '2026-12-11';
 itemList.name = 'Michigan cross country ski trail systems';
 const nextPos = itemList.itemListElement.length + 1;
 itemList.itemListElement.push(...expansion.trails.map((trail, index) => ({
