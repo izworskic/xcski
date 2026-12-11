@@ -83,6 +83,16 @@ test("snapshot freshness uses the existing cache refresh contract and labels sta
   assert.match(stale.label, /10m/);
 });
 
+test("missing or invalid cache refresh target is UNVERIFIED without an invented freshness threshold", () => {
+  for (const cache of [null, {}, { freshSeconds: 0 }, { freshSeconds: "unknown" }]) {
+    const result = snapshotFreshness(new Date(now - 300000).toISOString(), cache, now);
+    assert.equal(result.state, "unverified");
+    assert.equal(result.ageSeconds, 300);
+    assert.match(result.label, /UNVERIFIED/);
+    assert.match(result.label, /5m/);
+  }
+});
+
 test("missing, invalid and future model timestamps are UNVERIFIED rather than zero or fresh", () => {
   for (const timestamp of ["", "bad", new Date(now + 60000).toISOString()]) {
     const result = snapshotFreshness(timestamp, { freshSeconds: 600 }, now);
@@ -102,6 +112,7 @@ test("the built page places the full map before the decision panel and exposes a
   assert.match(build, /window\.XC_MARKERS = markers/);
   assert.match(weekendScript, /marker\.on\("click"/);
   assert.match(weekendScript, /XC_SELECT_TRAIL/);
+  assert.match(build, /https:\\/\\/chrisizworski\\.com\\/michigan-cross-country-skiing\\//, "map owner links back to canonical search guide");
   assert.equal((build.match(/class="card"/g) || []).length, 61);
 });
 
@@ -124,5 +135,14 @@ test("every generated trail page remains available as the map-to-detail destinat
     assert.ok(fs.existsSync(path), "missing xcski detail route for " + trailId);
     const html = fs.readFileSync(path, "utf8");
     assert.ok(html.includes("/trails/" + trailId + "/"), "canonical trail route missing for " + trailId);
+    assert.ok(html.includes("https://chrisizworski.com/michigan-cross-country-skiing/"), "trail page must link back to the main-domain guide: " + trailId);
+  }
+});
+
+test("all twelve regional pages link back to the canonical main-domain Michigan XC guide", () => {
+  const regions = ["southeast-michigan","west-michigan","grayling-roscommon","gaylord-pigeon-river","traverse-leelanau-antrim","cadillac-benzie-manistee","petoskey-harbor-springs-boyne","northeast-lower","straits-eastern-up","central-upper-peninsula","keweenaw-houghton-calumet","western-upper-peninsula"];
+  for (const slug of regions) {
+    const html = fs.readFileSync("dist/regions/" + slug + "/index.html", "utf8");
+    assert.ok(html.includes("https://chrisizworski.com/michigan-cross-country-skiing/"), "regional page backlink missing: " + slug);
   }
 });
