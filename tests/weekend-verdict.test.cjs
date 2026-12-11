@@ -1,11 +1,112 @@
-const assert=require("node:assert/strict");
-const fs=require("node:fs");
-const js=fs.readFileSync("weekend-verdict.js","utf8");
-const html=fs.readFileSync("index.html","utf8");
-assert.match(html,/src="\/weekend-verdict\.js"/);
-assert.match(js,/Observed snowfall/);
-assert.match(js,/Weekend forecast/);
-assert.match(js,/not observed snow/);
-assert.match(js,/Missing operator reports are unverified/);
-assert.match(js,/insertAdjacentElement\("afterend",root\)/);
-console.log("weekend verdict source separation and map-adjacent placement: 6 assertions passed");
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { ageHours, deriveVerdict, snapshotFreshness } = require("../weekend-verdict.js");
+
+const now = Date.parse("2026-12-11T15:00:00Z");
+const at = hours => new Date(now - hours * 3600000).toISOString();
+const build = fs.readFileSync("dist/index.html", "utf8");
+const data = build.match(/const TRAILS = (\[[\s\S]*?\]);\nconst COLORS/);
+assert.ok(data, "built page must expose its actual Michigan dataset");
+const trails = JSON.parse(data[1]);
+const trailIds = trails.map(trail => trail.id);
+const sample = { trailId: "forbush", knownTrailIds: trailIds, report: "open", reportTime: at(2), operatorConfirmed: true, forecastChecked: true, now };
+
+test("fresh user-confirmed operator report plus forecast/access check supports planning only", () => {
+  const result = deriveVerdict(sample);
+  assert.equal(result.state, "go");
+  assert.equal(result.ageHours, 2);
+  assert.match(result.detail, /not a safety or opening guarantee/i);
+});
+
+test("a current operator-confirmed closure dominates favorable forecast evidence", () => {
+  assert.equal(deriveVerdict({ ...sample, report: "closed" }).state, "no-go");
+});
+
+test("missing, invalid, future, unknown or unconfirmed evidence never produces GO", () => {
+  const cases = [
+    { report: "unknown" },
+    { reportTime: "" },
+    { reportTime: "not-a-date" },
+    { reportTime: at(-1) },
+    { operatorConfirmed: false },
+    { forecastChecked: false },
+    { trailId: "not-in-the-61-trail-catalog" }
+  ];
+  for (const change of cases) assert.equal(deriveVerdict({ ...sample, ...change }).state, "caution");
+  assert.equal(deriveVerdict({ ...sample, reportTime: "" }).ageHours, null);
+});
+
+test("an older report is shown with its age and requires explicit current-operator confirmation", () => {
+  const unconfirmed = deriveVerdict({ ...sample, reportTime: at(37), operatorConfirmed: false });
+  const confirmed = deriveVerdict({ ...sample, reportTime: at(37), operatorConfirmed: true });
+  assert.equal(unconfirmed.state, "caution");
+  assert.equal(unconfirmed.ageHours, 37);
+  assert.equal(confirmed.state, "go");
+});
+
+test("a closed report without current-operator confirmation remains CAUTION", () => {
+  assert.equal(deriveVerdict({ ...sample, report: "closed", operatorConfirmed: false }).state, "caution");
+  assert.equal(deriveVerdict({ ...sample, report: "closed", operatorConfirmed: true }).state, "no-go");
+});
+
+test("the decision engine recognizes every one of the 61 real Michigan trail IDs", () => {
+  assert.equal(trails.length, 61);
+  assert.equal(new Set(trailIds).size, 61);
+  for (const trailId of trailIds) {
+    const result = deriveVerdict({ ...sample, trailId, report: "unknown", reportTime: "", operatorConfirmed: false });
+    assert.equal(result.state, "caution", trailId + " must be a known trail and fail closed without a current report");
+  }
+});
+
+test("snapshot freshness uses the existing cache refresh contract and labels stale age", () => {
+  const fresh = snapshotFreshness(new Date(now - 300000).toISOString(), { freshSeconds: 600 }, now);
+  const stale = snapshotFreshness(new Date(now - 1200000).toISOString(), { freshSeconds: 600 }, now);
+  assert.equal(fresh.state, "fresh");
+  assert.match(fresh.label, /FRESH/);
+  assert.equal(stale.state, "stale");
+  assert.equal(stale.ageSeconds, 1200);
+  assert.match(stale.label, /STALE/);
+  assert.match(stale.label, /20m/);
+  assert.match(stale.label, /10m/);
+});
+
+test("missing, invalid and future model timestamps are UNVERIFIED rather than zero or fresh", () => {
+  for (const timestamp of ["", "bad", new Date(now + 60000).toISOString()]) {
+    const result = snapshotFreshness(timestamp, { freshSeconds: 600 }, now);
+    assert.equal(result.state, "unverified");
+    assert.match(result.label, /UNVERIFIED/);
+  }
+});
+
+test("the built page places the full map before the decision panel and exposes all 61 markers", () => {
+  const mapIndex = build.indexOf('<div id="map"');
+  const panelIndex = build.indexOf('id="xc-weekend-planner"');
+  assert.ok(mapIndex >= 0 && panelIndex > mapIndex, "map must precede the verdict panel in DOM order");
+  assert.match(build, /window\.XC_TRAILS = TRAILS/);
+  assert.match(build, /window\.XC_MAP = map/);
+  assert.match(build, /window\.XC_MARKERS = markers/);
+  assert.match(build, /marker\.on\("click"/);
+  assert.match(build, /XC_SELECT_TRAIL/);
+  assert.equal((build.match(/class="card"/g) || []).length, 61);
+});
+
+test("observed snowfall, modeled current conditions and forecast are separate evidence roles", () => {
+  assert.match(build, /Observed snowfall/);
+  assert.match(build, /Modeled conditions now/);
+  assert.match(build, /Weekend forecast/);
+  const script = fs.readFileSync("dist/weekend-verdict.js", "utf8");
+  assert.match(script, /No direct trail-level snow observation is ingested/);
+  assert.match(script, /These are modeled values, not direct observations/);
+  assert.match(script, /weekend\.summary/);
+  assert.match(build, /Nordic Pulse remains link-only pending provider permission/);
+});
+
+test("every generated trail page remains available as the map-to-detail destination", () => {
+  for (const trailId of trailIds) {
+    const path = "dist/trails/" + trailId + "/index.html";
+    assert.ok(fs.existsSync(path), "missing xcski detail route for " + trailId);
+    const html = fs.readFileSync(path, "utf8");
+    assert.ok(html.includes("/trails/" + trailId + "/"), "canonical trail route missing for " + trailId);
+  }
+});
