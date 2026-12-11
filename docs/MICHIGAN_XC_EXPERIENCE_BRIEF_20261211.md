@@ -9,7 +9,7 @@
 
 The visitor is trying to answer: **Which Michigan trail system should I consider for the next ski outing, and what must I verify before leaving?**
 
-The map is the primary geographic index across the real 61-trail catalog. A trail selection must update one shared decision context: selected trail name, operator/land-manager source, modeled conditions, weekend forecast, report age and deterministic verdict. The map is not a decorative illustration and the verdict is not an independent generic dashboard.
+The map is the primary geographic index across the real 61-trail catalog. A trail selection updates one shared decision context: selected trail name, operator/land-manager source, modeled conditions, weekend forecast, report age and deterministic verdict. The map is not a decorative illustration and the verdict is not an independent generic dashboard.
 
 The tool is a planning aid, not a safety, snow-depth measurement, grooming or trail-opening authority.
 
@@ -76,7 +76,7 @@ A regional filter and ranked trail-card grid occupy most of the page; a small ma
 
 **Mobile:** full-width map appears first, followed by selected-trail verdict, operator report controls, modeled current conditions, forecast and observed-snowfall source link.
 
-The native 61-trail selector is the keyboard alternative to marker selection. Trail-card map buttons use the same selection function. The selected marker receives a visible outline. The map remains first in DOM order and is not placed below the verdict or statewide board.
+The native 61-trail selector is the keyboard alternative to marker selection. Trail-card map buttons use the same selection function. The selected marker receives a visible outline. The map remains first in DOM order and is not placed below the verdict or statewide board. Reduced-motion preference uses immediate map positioning rather than animated fly-to.
 
 ## Failure and uncertainty states
 
@@ -98,13 +98,13 @@ The native 61-trail selector is the keyboard alternative to marker selection. Tr
 
 ## Acceptance plan
 
-- Exact-head CI and deterministic fixtures for all 61 real trail IDs.
-- GO, CAUTION and NO-GO fixture cases, including missing, invalid, future and older report times.
+- Exact-head CI and deterministic fixtures for all 61 real Michigan trail IDs.
+- The 12-case GO / CAUTION / NO-GO fixture matrix ported from the chrisizworski-com PR #2252, plus missing, invalid, future and older report-time checks.
 - Model freshness fixtures for fresh, stale, missing, invalid and future timestamps.
 - Rendered browser checks at 360, 390, 768 and 1440 px.
 - Real OpenStreetMap tile load in the rendered harness; separate failed-tile fallback test.
 - Map-marker-to-verdict and selector-to-map synchronization.
-- Keyboard selector and reset controls; axe WCAG 2.1 AA; reduced-motion behavior.
+- Keyboard selector and reset controls; axe WCAG 2.1 AA; reduced-motion behavior; 4x CPU-throttled 360px acceptance.
 - No-JavaScript fallback with all 61 trail entries and operator links.
 - Main-domain funnel routes to each corresponding trail and region page; xcski links back to the main overview.
 - EVS is recorded only after inspecting the rendered evidence; source checks and CI alone do not qualify as visual acceptance.

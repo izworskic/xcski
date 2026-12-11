@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "now": "2026-12-11T15:00:00.000Z",
+  "description": "Deterministic user-entered operator-report decision fixtures. These are test inputs only, never live trail conditions.",
+  "cases": [
+    {
+      "id": "fresh-open-confirmed",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "go",
+      "ageHours": 2
+    },
+    {
+      "id": "fresh-closure-confirmed",
+      "input": {
+        "trailId": "forbush",
+        "report": "closed",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "no-go",
+      "ageHours": 2
+    },
+    {
+      "id": "closure-unconfirmed",
+      "input": {
+        "trailId": "forbush",
+        "report": "closed",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": false,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": 2
+    },
+    {
+      "id": "operator-unknown",
+      "input": {
+        "trailId": "forbush",
+        "report": "unknown",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": 2
+    },
+    {
+      "id": "report-time-missing",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": null
+    },
+    {
+      "id": "report-time-invalid",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "not-a-date",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": null
+    },
+    {
+      "id": "report-time-future",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-11T15:01:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": null
+    },
+    {
+      "id": "operator-not-confirmed",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": false,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": 2
+    },
+    {
+      "id": "forecast-not-checked",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": false
+      },
+      "expected": "caution",
+      "ageHours": 2
+    },
+    {
+      "id": "unknown-trail-id",
+      "input": {
+        "trailId": "not-in-the-61-trail-catalog",
+        "report": "open",
+        "reportTime": "2026-12-11T13:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": 2
+    },
+    {
+      "id": "older-report-not-confirmed-current",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-10T02:00:00.000Z",
+        "operatorConfirmed": false,
+        "forecastChecked": true
+      },
+      "expected": "caution",
+      "ageHours": 37
+    },
+    {
+      "id": "older-report-explicitly-confirmed-current",
+      "input": {
+        "trailId": "forbush",
+        "report": "open",
+        "reportTime": "2026-12-10T02:00:00.000Z",
+        "operatorConfirmed": true,
+        "forecastChecked": true
+      },
+      "expected": "go",
+      "ageHours": 37
+    }
+  ]
+}

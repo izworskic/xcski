@@ -29,7 +29,7 @@ const boardMarkup = `
       </div>
       <div class="ski-board-state" id="ski-board-state" role="status">Loading snow intelligence…</div>
     </div>
-    <div class="ski-board-filters" aria-label="Nordic Board filters">
+    <div class="ski-board-filters" role="group" aria-label="Nordic Board filters">
       <button type="button" data-board-filter="all" aria-pressed="true">Best today</button>
       <button type="button" data-board-filter="groomed" aria-pressed="false">Groomed</button>
       <button type="button" data-board-filter="classic" aria-pressed="false">Classic</button>
@@ -44,7 +44,7 @@ const boardMarkup = `
     <div class="ski-board-list" id="ski-board-list" aria-live="polite">
       <div class="ski-preseason"><strong>Building the board…</strong><p>Checking modeled base, fresh snow, rain, freeze/thaw, hourly temperature, wind, weekend signals, and potential storm windows.</p></div>
     </div>
-    <div class="ski-region-links" aria-label="Regional Nordic boards">
+    <div class="ski-region-links" role="navigation" aria-label="Regional Nordic boards">
       <strong>Regional boards</strong>
       <a href="/regions/southeast-michigan/">Southeast Michigan</a>
       <a href="/regions/west-michigan/">West Michigan</a>
@@ -59,7 +59,7 @@ const boardMarkup = `
       <a href="/regions/keweenaw-houghton-calumet/">Keweenaw</a>
       <a href="/regions/western-upper-peninsula/">Western UP</a>
     </div>
-    <div class="ski-destination-pairing" aria-label="Tahquamenon Falls winter destination pairing">
+    <div class="ski-destination-pairing" role="group" aria-label="Tahquamenon Falls winter destination pairing">
       <div>
         <strong>Heading to Tahquamenon?</strong>
         <span>Use the Eastern UP board for regional snow context, then build a Falls + XC day. Tahquamenon grooming still needs local verification.</span>

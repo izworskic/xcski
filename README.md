@@ -20,10 +20,7 @@ That hash is the guarantee this is the real application and not a reconstruction
 
 ## What it is
 
-The recovered application is a single self-contained `index.html` (about 103 KB) with three
-inline `<script>` blocks and roughly 42 KB of inline JavaScript. Live snow depth, new snowfall
-and trailhead temperature come from the Open-Meteo model API, fetched client-side on page load.
-There is no server component and no API key.
+The recovered source-of-record remains a single self-contained `index.html`, retained byte-for-byte at the source layer. The generated 2026-27 application expands the Michigan catalog to 61 trailheads, generates trail profiles and 12 regional boards, and presents the Leaflet map before its decision and evidence panels. Open-Meteo data is served through a free, cached server-side model snapshot; no paid API or API key is used.
 
 ## 2026-27 production build
 
@@ -31,8 +28,9 @@ Production is still static, but Vercel now runs a deterministic zero-dependency 
 serving it:
 
 1. `scripts/build.mjs` reads the recovered source-of-record.
-2. It generates `dist/index.html` with the 2026-27 trust and usability hardening.
-3. `scripts/check-build.mjs` verifies the canonical, all 48 trail cards, operator/land-manager
+2. It generates `dist/index.html` with the 61-trail catalog and 2026-27 trust/usability hardening.
+3. It generates 61 trail profiles, 12 regional boards, the shared cached model runtime, and the map-first deterministic GO / CAUTION / NO-GO weekend decision layer.
+4. `scripts/check-build.mjs` verifies the canonical, all 61 trail cards, operator/land-manager
    verification links, sitemap ownership, privacy boundary, and removal of unsupported
    model-derived skiability claims.
 4. `vercel.json` runs `npm test` as the build command and serves `dist/` only if the checks pass.
