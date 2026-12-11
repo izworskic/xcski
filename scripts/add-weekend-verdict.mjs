@@ -18,6 +18,44 @@ if (trails.length !== 61) throw new Error("Weekend verdict requires the complete
 const ids = trails.map(trail => trail.id);
 if (new Set(ids).size !== 61) throw new Error("Michigan trail IDs must be unique before weekend verdict injection");
 
+// Keep structured search metadata aligned with the actual statewide catalog.
+// The initial HTML template contains an older 48-system list; after expansion,
+// derive all entries from the same 61-record dataset used by the map and UI.
+const jsonLdMatch = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+if (!jsonLdMatch) throw new Error("Structured data block missing; refusing stale trail catalog metadata");
+const graph = JSON.parse(jsonLdMatch[1]);
+const itemList = graph["@graph"].find(node => node["@type"] === "ItemList");
+const webPage = graph["@graph"].find(node => node["@type"] === "WebPage");
+const webSite = graph["@graph"].find(node => node["@type"] === "WebSite");
+if (!itemList || !webPage || !webSite) throw new Error("Expected WebSite, WebPage and ItemList structured data");
+itemList.name = "Michigan cross-country ski trail systems";
+itemList.numberOfItems = trails.length;
+itemList.itemListElement = trails.map((trail, index) => ({
+  "@type": "ListItem",
+  position: index + 1,
+  item: {
+    "@type": "SportsActivityLocation",
+    name: trail.name,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: trail.town,
+      addressRegion: "MI",
+      addressCountry: "US"
+    },
+    ...(Number.isFinite(trail.lat) && Number.isFinite(trail.lon) ? {
+      geo: { "@type": "GeoCoordinates", latitude: trail.lat, longitude: trail.lon }
+    } : {}),
+    url: "https://xcski.chrisizworski.com/trails/" + trail.id + "/"
+  }
+}));
+webPage.name = "Michigan Cross Country Ski Trails Map and Snow Conditions";
+webPage.description = "An interactive statewide map of 61 Michigan cross-country ski trail systems with modeled snow analysis, separate weekend forecasts and official operator status sources.";
+webPage.dateModified = "2026-12-11";
+webSite.name = "Michigan Cross Country Ski Trails";
+html = html.replace(jsonLdMatch[0], '<script type="application/ld+json">' + JSON.stringify(graph) + '</script>');
+html = html.replaceAll("Northern Michigan Cross Country Ski Trails", "Michigan Cross Country Ski Trails");
+
+
 const mapBlock = html.match(/<div id="map"[^>]*><\/div>\s*<div class="wrap"><p class="legend">[\s\S]*?<\/p><\/div>/);
 if (!mapBlock) throw new Error("Map and legend block missing; refusing to bury or replace the first-class map");
 
