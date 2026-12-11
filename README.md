@@ -1,70 +1,39 @@
 # xcski.chrisizworski.com
 
-Northern Michigan cross-country ski trails: map, trail detail, and live snow conditions.
+Michigan cross-country ski trails: statewide map, 61 trail systems, modeled snow intelligence, and a weekend verdict desk.
 
-## Provenance — read this first
+## Product architecture
 
-This repository was **recovered from the running Vercel deployment**, not from an original
-source tree. As of 2026-08-18 no source for this application existed anywhere in the connected
-estate: not in `izworskic/chrisizworski-com`, not in any other repository on the account, and
-not in the Vercel project, which had no Git integration and whose only deployment
-(`dpl_8q22KqBGasvwotZYd9jTVkWYmqGM`, 2026-07-05) carried no commit SHA.
+- **xcski is the deep product.** Its Leaflet/OpenStreetMap map, 61-trail statewide dataset, trail and region pages, Open-Meteo weather intelligence, and weekend GO / CAUTION / NO-GO desk live together here.
+- **The map is the primary surface.** The compact introduction and filter bar lead directly to the map. The weekend verdict desk follows the map and shares trail selection with its markers.
+- **The main domain is the search-facing entry point.** https://chrisizworski.com/michigan-cross-country-skiing/ keeps the query-first title, a short CAUTION summary, and an eight-trail shortlist. Every shortlist item routes into this repository's matching trail or region page. It does not duplicate trail detail or run a second verdict engine.
 
-The files here were downloaded through the Vercel deployment-files API and base64-decoded.
-`index.html` is **byte-identical to production at recovery time**:
+## Data boundaries
 
-    sha256  78283130a996cf4d3268fc519743435b52464b56e61f221ce1f34b6555c78c95
+- The actual trail dataset is 48 recovered base records plus 13 validated statewide additions (61 total). The verdict selector and map consume that same dataset.
+- Open-Meteo values are modeled snow and weather, not observed snowfall, grooming, opening, access, or safety.
+- Observed snowfall is linked separately to dated NWS reports.
+- Michigan operator/grooming status is not machine-ingested. Nordic Pulse is **link-only**: the provider API remains disabled pending explicit authorization. Public Nordic Pulse pages are not scraped or redistributed. Visitors must inspect the provider's report date and confirm that it applies to their planned day and technique.
+- The verdict is deterministic and visitor-evidence based: a confirmed current operator closure is NO-GO; an operator-confirmed open report plus checked forecast/access is GO; missing, invalid, future, or unconfirmed evidence is CAUTION. Report age is displayed without inventing an expiry threshold.
+- A missing weekend forecast remains unavailable; missing values are never silently converted to zero in the verdict desk.
 
-That hash is the guarantee this is the real application and not a reconstruction. The recovered
-`index.html` is intentionally retained as the source-of-record rather than rewritten in place.
+## Build and deployment
 
-## What it is
+The static Vercel build remains Node-based and zero-dependency for production:
+1. scripts/build.mjs creates dist/ from the recovered source-of-record.
+2. scripts/expand-statewide.mjs adds 13 real trails to the 48 base records.
+3. scripts/add-decision-board.mjs shortens the hero, puts the map first, adds the map/verdict bridge, and injects the weekend desk.
+4. Trail, region, forecast, sitemap, analytics, and source-audit generators run as before.
+5. npm test now also runs deterministic verdict fixtures and built-artifact assertions. A separate Playwright workflow checks rendered map tiles, map/desk interaction, unavailable forecast behavior, accessibility, and 360/390/768/1440 layouts.
 
-The recovered application is a single self-contained `index.html` (about 103 KB) with three
-inline `<script>` blocks and roughly 42 KB of inline JavaScript. Live snow depth, new snowfall
-and trailhead temperature come from the Open-Meteo model API, fetched client-side on page load.
-There is no server component and no API key.
+## Experience and engineering operating systems
 
-## 2026-27 production build
+This repository adopts the central **Experience OS 2.1.0**, **Product Engineering OS**, and **change-intake** process maintained in izworskic/chrisizworski-com. See the repository-root AGENTS.md and docs/MICHIGAN_XC_CONSOLIDATION_20261211.md. Repository-specific source, rights, data, and deployment constraints remain authoritative.
 
-Production is still static, but Vercel now runs a deterministic zero-dependency build before
-serving it:
+## Vercel access boundary
 
-1. `scripts/build.mjs` reads the recovered source-of-record.
-2. It generates `dist/index.html` with the 2026-27 trust and usability hardening.
-3. `scripts/check-build.mjs` verifies the canonical, all 48 trail cards, operator/land-manager
-   verification links, sitemap ownership, privacy boundary, and removal of unsupported
-   model-derived skiability claims.
-4. `vercel.json` runs `npm test` as the build command and serves `dist/` only if the checks pass.
+The connected Vercel account cannot retrieve the historical xcski project through its project API (404), although GitHub's existing deployment/status integration is present. This work does not create a replacement project, move or reassign the production domain, or change deployment ownership. Preview URLs must be obtained from the exact PR's GitHub checks/deployments/comments and inspected before merge.
 
-This keeps the recovered artifact auditable while making the deploy output maintainable.
+## Provenance
 
-## Operating boundary
-
-Open-Meteo snow depth, recent snowfall and temperature are **screening signals only**. They may
-help a skier narrow choices, but they must never be presented as proof that a trail is open,
-groomed, safe or skiable. Snowmaking, packing, thaw/freeze, wind, local ground cover and grooming
-timing can all diverge from the model. Every trail retains an operator or land-manager link as
-the final status source.
-
-The main-domain planning/search authority remains:
-`https://chrisizworski.com/michigan-cross-country-skiing/`
-
-The live conditions owner remains:
-`https://xcski.chrisizworski.com/`
-
-## Deploying
-
-Vercel builds are now being created from this GitHub repository. Do not treat a GitHub merge as
-proof that the custom domain changed until the post-merge Vercel status is green and the custom
-domain is verified. The historical production project recovered by Claude was `xcski`
-(`prj_t4K5iVJQDJAj7uW5VfvFuHtYe3qb`); current GitHub status checks are the operational deployment
-evidence available through the connected estate.
-
-## Known caveats
-
-- The 48-trail source list is embedded in `index.html`. The build hardens presentation and trust
-  language; it does not invent or silently rewrite trail facts.
-- Outbound links to `fallcolor.chrisizworski.com` and `phenology.chrisizworski.com` were verified
-  live on 2026-08-18. Fall color also exists at `chrisizworski.com/fall-color/`.
-- `b1be9ee40d264668af173e98e30188bf.txt` is an IndexNow key file.
+This repository was recovered from the running Vercel deployment. The original index.html remains the recovered source-of-record; the maintained build scripts transform it deterministically into dist/.

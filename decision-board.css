@@ -83,3 +83,55 @@
 .ski-destination-pairing a{flex:0 0 auto;font-size:.78rem;font-weight:800;color:var(--track);text-decoration:none}
 .ski-destination-pairing a:hover{text-decoration:underline}
 @media(max-width:720px){.ski-destination-pairing{display:block}.ski-destination-pairing a{display:inline-block;margin-top:8px}}
+
+
+/* Weekend verdict desk: map remains the primary visual surface above this layer. */
+.hero .wrap{padding-top:20px;padding-bottom:16px}
+.hero h1{font-size:clamp(2rem,5.2vw,3.35rem);line-height:1.02;margin:0 0 9px}
+.hero .thesis{max-width:760px;font-size:clamp(.94rem,1.5vw,1.08rem);line-height:1.38;margin:8px 0 10px}
+.hero .regions{display:none}
+.hero-trust{max-width:760px;margin:7px 0 0;font-size:.78rem;line-height:1.35;color:#52606a}
+#map{scroll-margin-top:64px}
+#map.map-unavailable{height:auto;min-height:0;padding:18px;background:#f5f8fa}
+.map-fallback{max-width:760px;margin:0 auto;color:var(--track);font-size:.95rem;line-height:1.5}
+.map-fallback a{font-weight:800;color:var(--track)}
+.ski-weekend-shell{margin:0 0 26px;padding:22px;border-radius:18px;background:#102c34;color:#f5f8fa;border:1px solid #274b55;box-shadow:0 14px 34px rgba(15,40,50,.12)}
+.ski-weekend-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.ski-weekend-kicker{margin:0 0 5px;color:#a8d5cc;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.ski-weekend-shell h2{margin:0;color:#fff;font:800 clamp(1.45rem,3.4vw,2.1rem)/1.08 "Bricolage Grotesque",system-ui,sans-serif}
+.ski-weekend-intro{max-width:760px;margin:8px 0 0;color:#d0e0e3;font-size:.92rem;line-height:1.48}
+.ski-weekend-status{flex:0 0 auto;min-width:166px;padding:10px 13px;border-radius:10px;background:#f8e9c7;color:#5a3900;font-size:.8rem;font-weight:900;text-align:center}
+.ski-weekend-status[data-state="go"]{background:#d9f0df;color:#174a2b}
+.ski-weekend-status[data-state="no-go"]{background:#f3d8d8;color:#6b1f1f}
+.ski-weekend-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 12px}
+.ski-weekend-field{display:flex;flex-direction:column;gap:6px;color:#eaf2f3;font-size:.78rem;font-weight:800}
+.ski-weekend-field select,.ski-weekend-field input{width:100%;min-height:46px;border:1px solid #78939a;border-radius:9px;padding:10px 12px;background:#fff;color:#142c33;font:600 .92rem "Public Sans",system-ui,sans-serif}
+.ski-weekend-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.ski-weekend-check{display:flex;align-items:flex-start;gap:10px;min-height:46px;padding:11px 12px;border:1px solid #45636b;border-radius:10px;background:#193b44;color:#f1f7f7;font-size:.82rem;line-height:1.4}
+.ski-weekend-check input{flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;accent-color:#a8d5cc}
+.ski-weekend-result{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;padding:15px;border:1px solid #45636b;border-radius:12px;background:#173740}
+.ski-weekend-detail{margin:0;color:#f4f8f8;font-size:.88rem;line-height:1.48}
+.ski-weekend-age{margin:8px 0 0;color:#c5d9dc;font-size:.76rem;line-height:1.4}
+.ski-weekend-evidence{display:grid;grid-template-columns:.75fr 1.25fr;gap:14px}
+.ski-weekend-evidence strong{display:block;margin-bottom:5px;color:#a8d5cc;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase}
+.ski-weekend-evidence a{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.ski-weekend-evidence p{margin:0;color:#f1f6f6;font-size:.82rem;line-height:1.45}
+.ski-weekend-evidence small{display:block;margin-top:5px;color:#c1d4d7;font-size:.72rem;line-height:1.4}
+.ski-weekend-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ski-weekend-actions a,.ski-weekend-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:9px;font:800 .82rem "Public Sans",system-ui,sans-serif}
+.ski-weekend-actions a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ski-weekend-actions button{border:1px solid #a8d5cc;background:#a8d5cc;color:#102c34;cursor:pointer}
+.ski-weekend-actions button:disabled{opacity:.5;cursor:not-allowed}
+.ski-weekend-meaning{margin:13px 0 0;color:#c4d7da;font-size:.72rem;line-height:1.45}
+.ski-weekend-shell noscript{display:block;margin-top:10px;color:#fff;font-size:.82rem}
+.ski-weekend-shell a:focus-visible,.ski-weekend-shell button:focus-visible,.ski-weekend-shell input:focus-visible,.ski-weekend-shell select:focus-visible{outline:3px solid #f3c86a;outline-offset:3px}
+@media(max-width:720px){
+  .hero .wrap{padding-top:16px;padding-bottom:12px}
+  .hero h1{font-size:clamp(1.85rem,8.2vw,2.45rem)}
+  .hero .thesis{font-size:.92rem;line-height:1.35}
+  .ski-weekend-shell{padding:16px;border-radius:14px}
+  .ski-weekend-head{display:grid;grid-template-columns:1fr;gap:10px}
+  .ski-weekend-status{justify-self:start}
+  .ski-weekend-grid,.ski-weekend-checks,.ski-weekend-result,.ski-weekend-evidence{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.ski-weekend-shell *{scroll-behavior:auto;transition:none!important}}
