@@ -13,7 +13,18 @@ const trails = JSON.parse(data[1]);
 const trailIds = trails.map(trail => trail.id);
 const sample = { trailId: "forbush", knownTrailIds: trailIds, report: "open", reportTime: at(2), operatorConfirmed: true, forecastChecked: true, now };
 
-test("fresh user-confirmed operator report plus forecast/access check supports planning only", () => {
+
+const fixtures = require("./fixtures/weekend-verdict.json");
+test("the PR #2252 deterministic GO / CAUTION / NO-GO fixture matrix is preserved on the 61-trail catalog", () => {
+  const fixtureNow = Date.parse(fixtures.now);
+  assert.equal(fixtures.cases.length, 12);
+  for (const fixture of fixtures.cases) {
+    const result = deriveVerdict({ ...fixture.input, knownTrailIds: trailIds, now: fixtureNow });
+    assert.equal(result.state, fixture.expected, fixture.id);
+    assert.equal(result.ageHours, fixture.ageHours, fixture.id + " report age");
+  }
+});
+\ntest("fresh user-confirmed operator report plus forecast/access check supports planning only", () => {
   const result = deriveVerdict(sample);
   assert.equal(result.state, "go");
   assert.equal(result.ageHours, 2);
