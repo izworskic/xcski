@@ -24,7 +24,7 @@ if (html.indexOf('class="ski-board-shell"') < html.indexOf('id="xc-weekend-plann
 if (!html.includes('window.XC_TRAILS = TRAILS') || !html.includes('window.XC_MAP = map') || !html.includes('window.XC_MARKERS = markers')) fail('actual map and all 61 trail markers must be exposed to the verdict controller');
 if (!weekendJs.includes('function deriveVerdict') || !weekendJs.includes('function snapshotFreshness') || !weekendJs.includes('marker.on("click"')) fail('deterministic verdict, snapshot freshness or map selection controller missing');
 if (!weekendCss.includes('.xc-map-decision') || !weekendCss.includes('.marker-pin.is-selected')) fail('map-first selected-trail visual treatment missing');
-if (!html.includes('<h1>Michigan<br>Cross Country Ski Trails</h1>')) fail('statewide H1 missing');
+if (!html.includes('<h1>Michigan Cross-Country Ski Trails</h1>')) fail('statewide H1 missing');
 if (!html.includes('Statewide Michigan cross-country ski conditions for 61 trail systems')) fail('statewide meta description missing');
 if (!html.includes('<link rel="author" href="https://chrisizworski.com/chris-izworski/">')) fail('canonical creator profile link missing');
 const identityStartTag = '<script type="application/ld+json">';
