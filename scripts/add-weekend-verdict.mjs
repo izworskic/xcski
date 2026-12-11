@@ -6,6 +6,11 @@ const out = path.join(root, "dist");
 const indexPath = path.join(out, "index.html");
 let html = await readFile(indexPath, "utf8");
 
+const boardMatch = html.match(/<section class="ski-board-shell"[\s\S]*?<\/section>/);
+if (!boardMatch) throw new Error("Statewide decision board missing; map-first ordering cannot be established");
+const boardMarkup = boardMatch[0];
+html = html.replace(boardMarkup, "");
+
 const datasetMatch = html.match(/const TRAILS = (\[[\s\S]*?\]);\nconst COLORS/);
 if (!datasetMatch) throw new Error("Built Michigan TRAILS dataset is missing");
 const trails = JSON.parse(datasetMatch[1]);
@@ -54,6 +59,11 @@ const noScript = '<noscript><p class="xc-noscript">Map and interactive trail sel
 const wrappedMap = '<section class="xc-map-decision" aria-label="Michigan XC map and selected-trail decision"><div class="xc-map-column">' +
   mapBlock[0] + noScript + '</div>' + panel + '</section>';
 html = html.replace(mapBlock[0], wrappedMap);
+const mapSectionClose = "</aside></section>";
+const mapSectionEnd = html.indexOf(mapSectionClose, html.indexOf('<section class="xc-map-decision"'));
+if (mapSectionEnd < 0) throw new Error("Map-first decision composition did not close cleanly");
+const insertBoardAt = mapSectionEnd + mapSectionClose.length;
+html = html.slice(0, insertBoardAt) + "\n" + boardMarkup + html.slice(insertBoardAt);
 
 const scriptTags = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 const mapScriptTag = scriptTags.find(match =>
