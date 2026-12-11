@@ -202,7 +202,7 @@ async function main() {
       const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa'] } });
       return {
         violations: result.violations.map(v => ({ id:v.id, impact:v.impact, help:v.help, nodes:v.nodes.map(n => n.target) })),
-        incomplete: result.incomplete.filter(v => v.id !== 'color-contrast').map(v => ({ id:v.id, impact:v.impact, help:v.help }))
+        incomplete: result.incomplete.filter(v => v.id !== 'color-contrast').map(v => ({ id:v.id, impact:v.impact, help:v.help, nodes:v.nodes.map(n => ({ target:n.target, html:n.html, summary:n.any.map(x => x.message) })) }))
       };
     });
     report.accessibility.push(a11y);
