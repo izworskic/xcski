@@ -93,6 +93,7 @@ async function main() {
           horizontalOverflow: root.scrollWidth > innerWidth,
           mapWidth: Math.round(map.getBoundingClientRect().width),
           mapHeight: Math.round(map.getBoundingClientRect().height),
+          mapTop: Math.round(map.getBoundingClientRect().top),
           plannerWidth: Math.round(planner.getBoundingClientRect().width),
           columns: getComputedStyle(document.querySelector('.xc-map-decision')).gridTemplateColumns.split(' ').length,
           markerCount: document.querySelectorAll('#map .leaflet-marker-icon').length,
@@ -102,6 +103,7 @@ async function main() {
       assert.equal(metrics.horizontalOverflow, false, 'no horizontal overflow at ' + width);
       assert.ok(metrics.mapWidth >= 300, 'map remains substantial at ' + width);
       assert.ok(metrics.mapHeight >= 360, 'map remains usable at ' + width);
+      assert.ok(metrics.mapTop < 520, 'map is not buried below a tall hero at ' + width);
       assert.ok(metrics.plannerWidth >= 280, 'decision panel remains readable at ' + width);
       assert.equal(metrics.columns, width > 980 ? 2 : 1, 'map-first responsive composition at ' + width);
       assert.equal(metrics.markerCount, 61, 'all 61 map markers remain rendered at ' + width);
