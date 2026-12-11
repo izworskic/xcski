@@ -12,13 +12,51 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - name: Checkout
+      - name: Checkout exact pull-request head
         uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Assert exact-head checkout
+        env:
+          EXPECTED_HEAD: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "XC_EXPECTED_HEAD=$EXPECTED_HEAD" >> "$GITHUB_ENV"
       - name: Use Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Run production test suite
         run: npm test
+      - name: Install isolated pinned Playwright and axe-core
+        run: |
+          mkdir -p /tmp/xcski-browser-qa
+          npm install --prefix /tmp/xcski-browser-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3
+          /tmp/xcski-browser-qa/node_modules/.bin/playwright install --with-deps chromium
+          echo "NODE_PATH=/tmp/xcski-browser-qa/node_modules" >> "$GITHUB_ENV"
+      - name: Serve the exact-head built site
+        run: |
+          python3 -m http.server 4173 --directory dist > /tmp/xcski-static-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/xcski-static-server.log
+          exit 1
+      - name: Render map and decision at 360, 390, 768 and 1440; test interactions and WCAG
+        env:
+          NODE_PATH: /tmp/xcski-browser-qa/node_modules
+          XC_EXPECTED_HEAD: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/weekend-verdict-browser-acceptance.cjs
+      - name: Retain exact-head rendered acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcski-weekend-map-rendered-acceptance
+          path: artifacts/xc-weekend-map/
+          retention-days: 14
+          if-no-files-found: warn
