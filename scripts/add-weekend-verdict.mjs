@@ -55,14 +55,15 @@ const wrappedMap = '<section class="xc-map-decision" aria-label="Michigan XC map
   mapBlock[0] + noScript + '</div>' + panel + '</section>';
 html = html.replace(mapBlock[0], wrappedMap);
 
-const scriptEnd = html.lastIndexOf("</script>");
-const scriptStart = html.lastIndexOf("<script", scriptEnd);
-if (scriptStart < 0 || scriptEnd < scriptStart) throw new Error("Inline Leaflet map script missing");
-const mapScript = html.slice(scriptStart, scriptEnd);
-if (!mapScript.includes("const TRAILS =") || !mapScript.includes("const markers = {}") || !mapScript.includes("const map = L.map")) {
-  throw new Error("Expected map, marker registry and 61-trail data are not in the same script scope");
-}
-if (!mapScript.includes("window.XC_TRAILS = TRAILS")) {
+const scriptTags = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+const mapScriptTag = scriptTags.find(match =>
+  match[1].includes("const TRAILS =") &&
+  match[1].includes("const markers = {}") &&
+  match[1].includes("const map = L.map")
+);
+if (!mapScriptTag) throw new Error("Inline Leaflet map script with the 61-trail dataset and marker registry missing");
+if (!mapScriptTag[1].includes("window.XC_TRAILS = TRAILS")) {
+  const scriptEnd = mapScriptTag.index + mapScriptTag[0].lastIndexOf("</script>");
   html = html.slice(0, scriptEnd) + "\nwindow.XC_TRAILS = TRAILS;\nwindow.XC_MAP = map;\nwindow.XC_MARKERS = markers;\n" + html.slice(scriptEnd);
 }
 
