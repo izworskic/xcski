@@ -90,6 +90,14 @@ function responseMock(){
   assert.equal(res.code,200,'Wisconsin model endpoint failed');
   assert.equal(res.body.rows.length,51,'Wisconsin snapshot row count');
   assert.equal(fetchCount,2,'Wisconsin should use two upstream batches, not per-trail requests');
+
+  const michigan=responseMock();
+  await handler({method:'GET',query:{state:'michigan'}},michigan);
+  assert.equal(michigan.code,200,'Michigan model endpoint failed');
+  assert.equal(michigan.body.rows.length,61,'Michigan snapshot must cover the real 61-trail catalog');
+  assert.equal(fetchCount,4,'Michigan should use two upstream batches, not per-trail requests');
+  assert(michigan.body.rows.some(row=>row.id==='huronmeadows'),'Michigan expansion trail missing from model snapshot');
+  assert(michigan.body.rows.some(row=>row.id==='porkies'),'Michigan western-UP trail missing from model snapshot');
   assert.equal(res.headers['X-XC-Model-Cache'],'state-snapshot-v1','cache contract header missing');
   assert.match(res.headers['Vercel-CDN-Cache-Control'],/max-age=600/,'Vercel CDN cache header missing');
   assert.equal(typeof res.body.rows[0].current.snowScore,'number','server score missing');
