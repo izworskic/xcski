@@ -84,6 +84,8 @@ test("the built page places the full map before the decision panel and exposes a
   const mapIndex = build.indexOf('<div id="map"');
   const panelIndex = build.indexOf('id="xc-weekend-planner"');
   assert.ok(mapIndex >= 0 && panelIndex > mapIndex, "map must precede the verdict panel in DOM order");
+  const boardIndex = build.indexOf('class="ski-board-shell"');
+  assert.ok(boardIndex > panelIndex, "map and selected-trail verdict must precede the statewide decision board");
   assert.match(build, /window\.XC_TRAILS = TRAILS/);
   assert.match(build, /window\.XC_MAP = map/);
   assert.match(build, /window\.XC_MARKERS = markers/);
