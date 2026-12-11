@@ -113,7 +113,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('#map .leaflet-marker-icon').first().click({ force: true });
+    await page.locator('#map .leaflet-marker-icon[data-trail-id="forbush"]').click({ force: true });
     await page.waitForFunction(() => window.XC_MODEL && document.querySelector('#xc-model-freshness').textContent.includes('STALE'), null, { timeout: 15000 });
     assert.equal(await page.locator('#xc-trail').inputValue(), 'forbush', 'clicking a map marker selects the same trail in the decision panel');
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
