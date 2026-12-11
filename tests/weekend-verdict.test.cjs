@@ -99,6 +99,7 @@ test("observed snowfall, modeled current conditions and forecast are separate ev
   assert.match(build, /Modeled conditions now/);
   assert.match(build, /Weekend forecast/);
   assert.match(build, /Map and interactive trail selection require JavaScript/);
+  assert.match(build, /id="xc-map-fallback"/);
   assert.match(weekendScript, /No direct trail-level snow observation is ingested/);
   assert.match(weekendScript, /These are modeled values, not direct observations/);
   assert.match(weekendScript, /weekend\.summary/);
