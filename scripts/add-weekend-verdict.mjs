@@ -55,7 +55,7 @@ const wrappedMap = '<section class="xc-map-decision" aria-label="Michigan XC map
   mapBlock[0] + noScript + '</div>' + panel + '</section>';
 html = html.replace(mapBlock[0], wrappedMap);
 
-const scriptTags = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+const scriptTags = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 const mapScriptTag = scriptTags.find(match =>
   match[1].includes("const TRAILS =") &&
   match[1].includes("const markers = {}") &&
