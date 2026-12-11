@@ -104,6 +104,7 @@
     const operatorNote = $("xc-operator-source-note");
     const profileLink = $("xc-trail-profile");
     const observedSummary = $("xc-observed-summary");
+    const mapFallback = $("xc-map-fallback");
     const knownTrailIds = new Set(trails.map(function (trail) { return trail.id; }));
     let selectedTrailId = "";
     let modelPayload = null;
@@ -308,6 +309,29 @@
     });
 
     observedSummary.textContent = "No direct trail-level snow observation is ingested in this tool. Dated NWS station snowfall reports are observed station measurements, not trail-base or grooming measurements.";
+    if (map && win.L && map.eachLayer && mapFallback) {
+      let loadedTiles = 0;
+      map.eachLayer(function (layer) {
+        if (win.L.TileLayer && layer instanceof win.L.TileLayer) {
+          layer.on("tileload", function () {
+            loadedTiles += 1;
+            mapFallback.hidden = true;
+          });
+          layer.on("tileerror", function () {
+            if (loadedTiles === 0) {
+              mapFallback.hidden = false;
+              mapFallback.textContent = "Map tiles could not be loaded. The native trail selector and 61 trail entries below remain usable; map location display is unavailable.";
+            }
+          });
+        }
+      });
+      win.setTimeout(function () {
+        if (loadedTiles === 0) {
+          mapFallback.hidden = false;
+          mapFallback.textContent = "Map tiles did not confirm a successful load. Use the native trail selector and 61 trail entries below.";
+        }
+      }, 10000);
+    }
     renderAll();
 
     if (win.XC_MODEL && typeof win.XC_MODEL.state === "function") {
