@@ -6,6 +6,7 @@ const { ageHours, deriveVerdict, snapshotFreshness } = require("../weekend-verdi
 const now = Date.parse("2026-12-11T15:00:00Z");
 const at = hours => new Date(now - hours * 3600000).toISOString();
 const build = fs.readFileSync("dist/index.html", "utf8");
+const weekendScript = fs.readFileSync("dist/weekend-verdict.js", "utf8");
 const data = build.match(/const TRAILS = (\[[\s\S]*?\]);\nconst COLORS/);
 assert.ok(data, "built page must expose its actual Michigan dataset");
 const trails = JSON.parse(data[1]);
@@ -86,9 +87,8 @@ test("the built page places the full map before the decision panel and exposes a
   assert.match(build, /window\.XC_TRAILS = TRAILS/);
   assert.match(build, /window\.XC_MAP = map/);
   assert.match(build, /window\.XC_MARKERS = markers/);
-  const script = fs.readFileSync("dist/weekend-verdict.js", "utf8");
-  assert.match(script, /marker\.on\("click"/);
-  assert.match(script, /XC_SELECT_TRAIL/);
+  assert.match(weekendScript, /marker\.on\("click"/);
+  assert.match(weekendScript, /XC_SELECT_TRAIL/);
   assert.equal((build.match(/class="card"/g) || []).length, 61);
 });
 
@@ -97,9 +97,9 @@ test("observed snowfall, modeled current conditions and forecast are separate ev
   assert.match(build, /Modeled conditions now/);
   assert.match(build, /Weekend forecast/);
   assert.match(build, /Map and interactive trail selection require JavaScript/);
-  assert.match(script, /No direct trail-level snow observation is ingested/);
-  assert.match(script, /These are modeled values, not direct observations/);
-  assert.match(script, /weekend\.summary/);
+  assert.match(weekendScript, /No direct trail-level snow observation is ingested/);
+  assert.match(weekendScript, /These are modeled values, not direct observations/);
+  assert.match(weekendScript, /weekend\.summary/);
   assert.match(build, /Nordic Pulse remains link-only pending provider permission/);
 });
 
