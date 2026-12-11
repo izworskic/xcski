@@ -191,15 +191,32 @@ async function main() {
       staticCards: document.querySelectorAll('article.card').length,
       operatorLinks: document.querySelectorAll('article.card a.ext').length,
       defaultVerdict: document.querySelector('#xc-verdict').dataset.state,
-      mapContainerPresent: Boolean(document.querySelector('#map'))
+      mapContainerPresent: Boolean(document.querySelector('#map')),
+      mapFallbackVisible: !document.querySelector('#xc-map-fallback').hidden
     }));
     assert.equal(noJs.staticCards, 61);
     assert.equal(noJs.operatorLinks, 61);
     assert.equal(noJs.defaultVerdict, 'caution');
     assert.match(noJs.fallback, /Map and interactive trail selection require JavaScript/i);
+    assert.equal(noJs.mapFallbackVisible, true, 'map fallback remains visible without JavaScript');
     report.noJavaScript = { ...noJs, result: 'PASS' };
     await noJsPage.screenshot({ path: path.join(outDir, 'xc-map-no-javascript-360.png'), fullPage: false });
     await noJsContext.close();
+
+    const noTilesContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const noTilesPage = await noTilesContext.newPage();
+    await noTilesPage.route('https://tile.openstreetmap.org/**', route => route.abort());
+    await noTilesPage.route(/\/api\/xc-model\?state=michigan/, route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ generatedAt: new Date().toISOString(), cache: { freshSeconds: 600 }, rows: [] })
+    }));
+    await noTilesPage.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await noTilesPage.waitForTimeout(11000);
+    const tileFallback = await noTilesPage.locator('#xc-map-fallback').innerText();
+    assert.match(tileFallback, /Map tiles could not be loaded|Map tiles did not confirm/i);
+    report.map.tileFailureFallback = 'PASS';
+    await noTilesPage.screenshot({ path: path.join(outDir, 'xc-map-tile-failure-390.png'), fullPage: false });
+    await noTilesContext.close();
 
     report.result = 'PASS';
   } catch (error) {
