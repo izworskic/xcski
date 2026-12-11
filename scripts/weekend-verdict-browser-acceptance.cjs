@@ -123,7 +123,7 @@ async function main() {
     assert.match(await page.locator('#xc-model-summary').innerText(), /Modeled snow depth 4\.2 in/);
     assert.match(await page.locator('#xc-forecast-summary').innerText(), /Fixture forecast only/);
     assert.match(await page.locator('#xc-observed-summary').innerText(), /No direct trail-level snow observation/);
-    assert.match(await page.locator('#xc-operator-source-note').innerText(), /Nordic Pulse is linked only/i);
+    assert.match(await page.locator('.xc-source-boundary').innerText(), /Nordic Pulse remains link-only pending provider permission/i);
 
     await page.locator('#xc-report').selectOption('open');
     await page.locator('#xc-report-time').fill(localDateTime(1));
