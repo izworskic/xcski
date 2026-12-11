@@ -152,6 +152,31 @@ async function main() {
 
     await page.locator('#xc-reset').click();
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+
+    const lastTrailId = await page.evaluate(() => window.XC_TRAILS[window.XC_TRAILS.length - 1].id);
+    await page.locator('#xc-trail').focus();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#xc-trail').inputValue(), lastTrailId, 'native select supports keyboard trail selection');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const motion = await page.evaluate(() => {
+      const map = window.XC_MAP;
+      const flyTo = map.flyTo;
+      const setView = map.setView;
+      let flyCalls = 0;
+      let setCalls = 0;
+      map.flyTo = function () { flyCalls += 1; return flyTo.apply(this, arguments); };
+      map.setView = function () { setCalls += 1; return setView.apply(this, arguments); };
+      window.XC_SELECT_TRAIL('vasa', { fromMarker: false });
+      map.flyTo = flyTo;
+      map.setView = setView;
+      return { flyCalls, setCalls };
+    });
+    assert.equal(motion.flyCalls, 0, 'reduced-motion preference must avoid animated map flyTo');
+    assert.equal(motion.setCalls, 1, 'reduced-motion preference must use immediate map setView');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
     report.interactions = {
       mapMarkerSelectsSameTrail: 'PASS',
       selectedTrailOperatorSource: 'PASS',
@@ -165,7 +190,9 @@ async function main() {
       olderReportAgeAndConfirmation: 'PASS',
       changingTrailClearsPriorEvidence: 'PASS',
       missingModelRowRemainsUnverified: 'PASS',
-      resetReturnsToCaution: 'PASS'
+      resetReturnsToCaution: 'PASS',
+      keyboardTrailSelection: 'PASS',
+      reducedMotionUsesImmediateMapChange: 'PASS'
     };
 
     const axe = await page.addScriptTag({ content: require('axe-core').source });
@@ -217,6 +244,33 @@ async function main() {
     report.map.tileFailureFallback = 'PASS';
     await noTilesPage.screenshot({ path: path.join(outDir, 'xc-map-tile-failure-390.png'), fullPage: false });
     await noTilesContext.close();
+
+    const slowContext = await browser.newContext({ viewport: { width: 360, height: 844 } });
+    const slowPage = await slowContext.newPage();
+    const slowCdp = await slowContext.newCDPSession(slowPage);
+    await slowCdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await slowPage.route('https://tile.openstreetmap.org/**', route => route.abort());
+    await slowPage.route(/\/api\/xc-model\?state=michigan/, route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ generatedAt: new Date().toISOString(), cache: { freshSeconds: 600 }, rows: [] })
+    }));
+    const slowStart = Date.now();
+    const slowResponse = await slowPage.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    assert.ok(slowResponse && slowResponse.ok());
+    await slowPage.locator('#xc-weekend-planner').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await slowPage.locator('#xc-verdict').getAttribute('data-state'), 'caution');
+    assert.equal(await slowPage.locator('#xc-trail option').count(), 62, 'keyboard-select contains placeholder plus 61 trails on throttled CPU');
+    report.slowDevice = {
+      viewport: 360,
+      cpuThrottle: '4x',
+      elapsedMs: Date.now() - slowStart,
+      panelVisible: true,
+      failClosedVerdict: 'CAUTION',
+      trailOptions: 62,
+      result: 'PASS'
+    };
+    await slowPage.screenshot({ path: path.join(outDir, 'xc-map-slow-device-360.png'), fullPage: false });
+    await slowContext.close();
 
     report.result = 'PASS';
   } catch (error) {
