@@ -21,7 +21,7 @@ if (new Set(ids).size !== 61) throw new Error("Michigan trail IDs must be unique
 // Keep structured search metadata aligned with the actual statewide catalog.
 // The initial HTML template contains an older 48-system list; after expansion,
 // derive all entries from the same 61-record dataset used by the map and UI.
-const jsonLdMatch = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 if (!jsonLdMatch) throw new Error("Structured data block missing; refusing stale trail catalog metadata");
 const graph = JSON.parse(jsonLdMatch[1]);
 const itemList = graph["@graph"].find(node => node["@type"] === "ItemList");
