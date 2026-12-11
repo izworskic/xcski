@@ -63,7 +63,6 @@ async function main() {
     const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     assert.ok(response && response.ok(), 'built xcski page must load');
     await page.waitForFunction(() => window.XC_TRAILS && window.XC_TRAILS.length === 61 && window.XC_MARKERS && Object.keys(window.XC_MARKERS).length === 61, null, { timeout: 15000 });
-    await page.waitForFunction(() => window.XC_MODEL && document.querySelector('#xc-model-freshness').textContent.includes('STALE'), null, { timeout: 15000 });
     await page.waitForFunction(() => document.querySelectorAll('#map .leaflet-marker-icon').length === 61, null, { timeout: 15000 });
     await page.waitForFunction(() => document.querySelectorAll('#map img.leaflet-tile').length > 0, null, { timeout: 15000 });
     await page.waitForFunction(() => [...document.querySelectorAll('#map img.leaflet-tile')].some(img => img.complete && img.naturalWidth > 0), null, { timeout: 20000 });
@@ -113,6 +112,7 @@ async function main() {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#map .leaflet-marker-icon').first().click();
+    await page.waitForFunction(() => window.XC_MODEL && document.querySelector('#xc-model-freshness').textContent.includes('STALE'), null, { timeout: 15000 });
     assert.equal(await page.locator('#xc-trail').inputValue(), 'forbush', 'clicking a map marker selects the same trail in the decision panel');
     assert.equal(await page.locator('#xc-verdict').getAttribute('data-state'), 'caution');
     assert.match(await page.locator('#xc-operator-source').getAttribute('href'), /forbushcorner/i);
