@@ -7,6 +7,8 @@ const robots = readFileSync('dist/robots.txt','utf8');
 const sitemap = readFileSync('dist/sitemap.xml','utf8');
 const boardJs = readFileSync('dist/decision-board.js','utf8');
 const boardCss = readFileSync('dist/decision-board.css','utf8');
+const weekendJs = readFileSync('dist/weekend-verdict.js','utf8');
+const weekendCss = readFileSync('dist/weekend-verdict.css','utf8');
 const trailJs = readFileSync('dist/trail-page.js','utf8');
 const trailCss = readFileSync('dist/trail-page.css','utf8');
 const intelJs = readFileSync('dist/xc-intelligence.js','utf8');
@@ -16,7 +18,13 @@ const groomingRegistry = JSON.parse(readFileSync('dist/grooming-sources.json','u
 const fail = m => { throw new Error(m); };
 
 if (!html.includes('<link rel="canonical" href="https://xcski.chrisizworski.com/">')) fail('canonical owner changed');
-if (!html.includes('<h1>Michigan<br>Cross Country Ski Trails</h1>')) fail('statewide H1 missing');
+if (!html.includes('id="xc-weekend-planner"') || !html.includes('id="xc-verdict"')) fail('map-adjacent deterministic weekend verdict missing');
+if (html.indexOf('<div id="map"') < 0 || html.indexOf('id="xc-weekend-planner"') < html.indexOf('<div id="map"')) fail('map must precede the selected-trail verdict panel');
+if (html.indexOf('class="ski-board-shell"') < html.indexOf('id="xc-weekend-planner"')) fail('map and selected-trail verdict must precede the statewide decision board');
+if (!html.includes('window.XC_TRAILS = TRAILS') || !html.includes('window.XC_MAP = map') || !html.includes('window.XC_MARKERS = markers')) fail('actual map and all 61 trail markers must be exposed to the verdict controller');
+if (!weekendJs.includes('function deriveVerdict') || !weekendJs.includes('function snapshotFreshness') || !weekendJs.includes('marker.on("click"')) fail('deterministic verdict, snapshot freshness or map selection controller missing');
+if (!weekendCss.includes('.xc-map-decision') || !weekendCss.includes('.marker-pin.is-selected')) fail('map-first selected-trail visual treatment missing');
+if (!html.includes('<h1>Michigan Cross-Country Ski Trails</h1>')) fail('statewide H1 missing');
 if (!html.includes('Statewide Michigan cross-country ski conditions for 61 trail systems')) fail('statewide meta description missing');
 if (!html.includes('<link rel="author" href="https://chrisizworski.com/chris-izworski/">')) fail('canonical creator profile link missing');
 const identityStartTag = '<script type="application/ld+json">';

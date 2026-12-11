@@ -115,7 +115,7 @@ await writeFile(path.join(out,'sitemap.xml'),sitemap);
 
 const indexPath=path.join(out,'index.html');
 let index=await readFile(indexPath,'utf8');
-const siblingBlock='<div class="ski-region-links" aria-label="More Midwest XC boards"><strong>More Midwest XC boards</strong><a href="/wisconsin/">Wisconsin XC</a><a href="/minnesota/">Minnesota XC</a></div>';
+const siblingBlock='<div class="ski-region-links" role="navigation" aria-label="More Midwest XC boards"><strong>More Midwest XC boards</strong><a href="/wisconsin/">Wisconsin XC</a><a href="/minnesota/">Minnesota XC</a></div>';
 const anchor='    <p class="ski-board-note"><strong>How to read this:';
 if(index.includes(anchor)&&!index.includes('More Midwest XC boards')) index=index.replace(anchor,`${siblingBlock}\n${anchor}`);
 await writeFile(indexPath,index);
