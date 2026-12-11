@@ -36,8 +36,8 @@ jobs:
         run: |
           mkdir -p /tmp/xcski-browser-qa
           npm install --prefix /tmp/xcski-browser-qa --no-save --ignore-scripts playwright@1.58.2 axe-core@4.10.3
-          /tmp/xcski-browser-qa/node_modules/.bin/playwright install --with-deps chromium
           echo "NODE_PATH=/tmp/xcski-browser-qa/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
       - name: Serve the exact-head built site
         run: |
           python3 -m http.server 4173 --directory dist > /tmp/xcski-static-server.log 2>&1 &
