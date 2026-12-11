@@ -50,7 +50,7 @@
 .ski-pick-actions .ski-source-link{background:var(--spruce);border-color:var(--spruce)}
 .ski-region-links{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .ski-region-links strong{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:4px}
-.ski-region-links a{font-size:.78rem;font-weight:700;color:var(--glacier);text-decoration:none}
+.ski-region-links a{font-size:.78rem;font-weight:700;color:var(--glacier);text-decoration:underline;text-underline-offset:3px}
 .ski-region-links a:hover{text-decoration:underline}
 .ski-board-note{margin:14px 0 0;font-size:.78rem;color:var(--muted)}
 .ski-board-note strong{color:var(--ink)}
