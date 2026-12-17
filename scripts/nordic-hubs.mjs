@@ -5,8 +5,8 @@ import { print } from './ski-print.mjs';
 // Reuse the existing, verified profile sources. Only the four hub pages load the atlas.
 export function buildHubs({states,trails,details,esc,prefix}) {
   const data = trails.map(t=>{
-    const {url,label}=details(t);
-    return {id:t.id,code:t.code,name:t.name,town:t.town,path:t.path,url,label,area:t.regionPath.split('/').at(-2),
+    const {url,label,tip}=details(t);
+    return {id:t.id,lat:t.lat,lon:t.lon,tip,code:t.code,name:t.name,town:t.town,path:t.path,url,label,area:t.regionPath.split('/').at(-2),
       pass:t.pass,lit:!!t.lit,skate:!!t.skate,snowmaking:!!t.snowmaking,rentals:!!t.rentals};
   }).sort((a,b)=>a.name.localeCompare(b.name,'en'));
   const all={MW:'Midwest',...states};
@@ -15,13 +15,14 @@ export function buildHubs({states,trails,details,esc,prefix}) {
 
   const runtime=readFileSync('ski-atlas.js','utf8');
   writeFileSync('dist/ski-atlas.js',runtime+'\nstartSkiAtlas('+JSON.stringify(data)+');\n');
+  copyFileSync('ski-picker.js','dist/ski-picker.js');
   copyFileSync('ski-atlas.css','dist/ski-atlas.css');
   const count=code=>data.filter(t=>t.code===code||code==='MW').length;
   const leads={
-    MI:'Pick a pin or choose a trail to check grooming.',
-    WI:'Choose a region, then check the trail pass and local report.',
-    MN:'Check the metro trails or head north for a longer tour.',
-    MW:'Compare the snow across Michigan, Wisconsin and Minnesota.'
+    MI:'Find fresh tracks close to home, from the pines at Grayling to the hills above Ironwood.',
+    WI:'Look for a lighted loop after work or a morning on the Birkie.',
+    MN:'Try a snowmaking loop in the Cities or head up the shore for a longer ski.',
+    MW:'Find a second trail near the one you’re headed for, even across a state line.'
   };
   function mast(code,title,finder){
     const tabs=Object.entries(all).map(([k,name])=>`<a href="${root(k)}"${code===k?' aria-current="page"':''}>${name}</a>`).join('');
@@ -34,22 +35,55 @@ export function buildHubs({states,trails,details,esc,prefix}) {
         ${title}<p class="atlas-lead">${leads[code]}</p>
       </div></div>
       <nav class="atlas-tools" aria-label="Quick ${code==='MW'?'Midwest ':''}XC decisions" data-no-ads>
-        <button type="button" hidden id="atlas-search" aria-expanded="false" aria-controls="xc-find"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Find a trail</button>
+        <button type="button" hidden id="atlas-search" aria-expanded="false" aria-controls="xc-find"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Trail index</button>
         <button type="button" aria-controls="compare" hidden data-pair-jump>Compare</button>
         <a href="${root(code)}weekend/">Weekend</a>
         <a href="${root(code)}storm-watch/">Storms</a>
         <a class="atlas-all" href="${code==='MI'?'#grayling':code==='MW'?'#midwest-state-summary':'#atlas-directory'}">${code==='MW'?'Destinations':'All '+count(code)+' trails'} ↓</a>
       </nav>
       <div id="atlas-drawer" hidden>${finder}</div>
-    </header>`;
+    </header>
+    <section id="local-ski" aria-label="Find nearby ski trails" hidden data-no-ads>
+      <form id="ski-origin" role="search" aria-label="Nearby ski trails">
+        <div class="ski-entry">
+          <label for="ski-start">Where are you starting?</label>
+          <div class="ski-input"><input id="ski-start" type="search" list="ski-places" autocomplete="off" placeholder="${{MI:'Try Grayling',MN:'Try Duluth',WI:'Try Wausau',MW:'Try Ironwood'}[code]}"><datalist id="ski-places"></datalist>
+          <button class="ski-submit">Find nearby</button></div>
+        </div>
+        <div class="ski-tune">
+          <button type="button" id="ski-gps" aria-label="Near me, use my location on this page only">Near me</button>
+          <select id="ski-radius" aria-label="Straight-line search radius"><option value="15">15 mi</option><option value="30">30 mi</option><option value="50" selected>50 mi</option><option value="80">80 mi</option></select>
+          <select id="ski-feature" aria-label="Trail feature"><option value="">All trails</option><option value="skate">Skate</option><option value="lit">Lighted</option><option value="rentals">Rentals</option><option value="snowmaking">Snowmaking</option></select>
+          <select id="ski-day" aria-label="When to ski"><option value="today">Today</option><option value="saturday">Sat</option><option value="sunday">Sun</option></select>
+        </div>
+      </form>
+      <div id="ski-content" hidden>
+        <div class="ski-top"><h2 tabindex="-1" id="ski-title"></h2><button type="button" id="ski-close">Clear</button></div>
+        <div id="ski-progress" role="status"></div><div id="ski-list"></div>
+        <details id="ski-method"><summary>How we sort these trails</summary>
+          <p>Start with your radius and trail features. Distance gets 40 points, natural cover 30, new snow 10, weather for your day 10 and a dated provider update up to 10. We set aside eligible closure reports. Unknown readings earn no evidence points. If snow and provider data are unavailable, the closest trails come first.</p>
+          <p>${code==='MI'||code==='MW'?'Midland City Forest and Pine Haven have local park links and station checks only. ':''}Distances are straight lines from a town marker, trail or your device. A lake or river may mean a much longer drive. Your starting point stays on this page. Confirm the winter lot in Google Maps.</p>
+          <p>We use the nearest reporting ACIS station within 20 miles on the most recent of today and yesterday. Daily snow and ground depth are station measurements. Open-Meteo estimates natural snow at the trail. The groomed base can be very different, especially on snowmaking loops.</p>
+        </details>
+      </div>
+    </section>`;
   }
 
+  function fieldNote(code){
+    const notes={
+      MI:['Where did the groomer go last?',`If it snowed overnight in Traverse City, check the <a href="/trails/vasa/">Vasa</a> loop you’ll ski from Bartlett Road. Heading out after work? Look up the lighted Nordic loop at <a href="/trails/hickory/">Hickory Hills</a>. In the Saginaw Valley, check <a href="https://www.cityofmidlandmi.gov/267/Cross-Country-Skiing">Midland City Forest</a> for set tracks or take the wooded hills at <a href="https://www.michigan.gov/recsearch/trails/pine-haven-pathway">Pine Haven</a>.`],
+      WI:['An hour after work or a day in the woods?',`Near Wausau, start with <a href="/wisconsin/trails/ninemile/">Nine Mile</a> and the <a href="/wisconsin/regions/central/">central Wisconsin trails</a>. For an evening at <a href="/wisconsin/trails/lapham/">Lapham Peak</a>, check the lights before packing. The park leaves them off on Sundays. On the <a href="/wisconsin/trails/birkie/">Birkie</a>, check the grooming time for the section nearest your parking lot.`],
+      MN:['Has the snow reached the woods?',`A white ribbon at <a href="/minnesota/trails/hyland/">Hyland</a> can be ready long before the surrounding woods. Check which loops have snowmaking and which pass you’ll need at <a href="/minnesota/trails/wirth/">Wirth</a> or <a href="/minnesota/trails/battlecreek/">Battle Creek</a>. Heading north? Check <a href="/minnesota/regions/duluth/">Duluth</a> before committing to a longer drive up the shore.`],
+      MW:['Which side of the state line got snow?',`Start in Ironwood to check <a href="/trails/abr/">ABR</a> and the trails down toward Mercer. Around Duluth, look across the river to Superior. A few miles can put you outside a lake-effect band. Compare the dates on the station readings, then check the drive and the last grooming pass.`]
+    };
+    const [title,text]=notes[code];
+    return `<section class="ski-field"><h2>${title}</h2><p>${text}</p></section>`;
+  }
   function comparison(code){
-    const defaults={MI:['MI-forbush','MI-vasa'],MN:['MN-hyland','MN-wirth'],WI:['WI-ninemile','WI-iola'],MW:['MI-abr','WI-birkie']};
-    return `<section class="atlas-pair" id="compare" hidden data-default="${defaults[code].join(',')}" data-no-ads>
+    return fieldNote(code)+`<section class="atlas-pair" id="compare" hidden data-no-ads>
       <div class="atlas-pair-title"><h2 tabindex="-1">Compare two trails</h2><a id="pair-link" href="#compare">Bookmark link</a></div>
-      <p>Choose two trails, then save the link to check them again before the drive.</p>
-      <div class="pair-grid">${['First','Second'].map((x,i)=>`<div><label>${x} trail<select id="pair-${i}"></select></label><div class="pair-read" aria-live="polite"></div></div>`).join('')}</div>
+      <p>Start with one trail. We’ll look for a backup within 30 miles. Save the pair for your next trip.</p>
+      <p class="atlas-note" id="pair-hint"></p><div class="pair-grid">${['First','Second'].map((x,i)=>`<div><label>${x} trail<select id="pair-${i}"></select></label><div class="pair-read" aria-live="polite"></div></div>`).join('')}</div>
       <p class="atlas-note">Modeled natural snow can differ from the groomed base. Check each operator’s latest report for open loops.</p>
     </section>`;
   }
@@ -86,7 +120,9 @@ export function buildHubs({states,trails,details,esc,prefix}) {
       .replace('<div class="xc-check-fields">','<button type="button" aria-controls="compare" id="atlas-vs" hidden>Compare this trail →</button><div class="xc-check-fields">')
       .replace('Loading snow intelligence…','Looking up the snow…')
       .replace('<div class="xc-map-column">','<div class="xc-map-column"><div class="atlas-map-caption"><h2>Michigan trail map</h2><a href="#xc-weekend-planner">Choose from list ↓</a></div>');
-    return html;
+    // Keep the map and its filters together. The local search has its own filters.
+    const controls=html.match(/<div class="bar" data-no-ads>[\s\S]*?<\/div><\/div>/)[0];
+    return html.replace(controls,'').replace('<div id="region-status"',controls+'<div id="region-status"');
   }
 
   function explorer(code) {
@@ -143,7 +179,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
       <div data-state-pulse="${name.toLowerCase()}"><a href="${root(k)}trails/${{MI:'abr',MN:'hyland',WI:'lapham'}[k]}/">${{MI:'ABR trail guide',MN:'Hyland trail guide',WI:'Lapham Peak trail guide'}[k]} →</a></div><details class="atlas-destinations"><summary>${name} regions</summary><div class="atlas-places">${links.join('')}</div></details></article>`;
     }).join('');
     return html.replace(gateway,`<section id="midwest-state-summary" data-no-ads>
-      <div class="atlas-caption"><h2>Where’s the snow?</h2><a href="/midwest/weekend/">Weekend forecast →</a></div>
+      <div class="atlas-caption"><h2>Snow by state</h2><a href="/midwest/weekend/">Weekend forecast →</a></div>
       <div class="atlas-chips" hidden>${['New snow','Snow depth','Weekend'].map((label,i)=>`<button type="button" data-period="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}</div>
       <p id="atlas-period">Search 172 cross-country ski areas for a local report, or compare the weekend snow forecast across all three states.</p>
       <div class="atlas-states" aria-live="polite">${rows}</div>
@@ -159,7 +195,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
     const header=mast(code,title,finder);
     html=html.replace('<body',`<body data-atlas="${code}"`)
       .replace('</head>',`<link rel="stylesheet" href="/ski-atlas.css"></head>`)
-      .replace('</body>','<script defer src="/ski-atlas.js"></script></body>')
+      .replace('</body>','<script defer src="/xc-local.js"></script><script defer src="/ski-picker.js"></script><script defer src="/ski-atlas.js"></script></body>')
       .replace(/<header class="(?:hero|state-top|midwest-top)">[\s\S]*?<\/header>/,()=>header)
       .replace(/<section class="(?:midwest|state)-hero">[\s\S]*?<\/section>/,'')
       .replace(/<nav class="xc-quicknav"[\s\S]*?<\/nav>/,'');
