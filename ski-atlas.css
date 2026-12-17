@@ -37,9 +37,9 @@ body[data-atlas] .atlas-line a{color:#fff;display:inline-flex;align-items:center
 .atlas-lead{max-width:48%;font-size:16px;line-height:1.4;color:#1a3941;margin:0}
 .atlas-tools {gap:clamp(22px,4vw,48px);min-height:60px}
 body[data-atlas] .atlas-tools>*{color:white;background:none;text-decoration:none;font:700 15px/1 system-ui,sans-serif;border:0;padding:0;min-height:44px}
-body[data-atlas] .atlas-tools button {background:#ffda96;border-radius:7px;color:#163433;padding:0 17px;gap:8px}
+body[data-atlas] .atlas-tools button:where(#atlas-search) {background:#ffda96;border-radius:7px;color:#163433;padding:0 17px;gap:8px}
 body[data-atlas] .atlas-tools [aria-expanded=true]{background:#fff}
-body[data-atlas] .atlas-tools a:hover,.atlas-actions a:hover,.atlas-places a:hover{text-decoration:underline}
+body[data-atlas] .atlas-tools :is(a,[data-pair-jump]):hover,.atlas-actions a:hover,.atlas-places a:hover{text-decoration:underline}
 .atlas-tools .atlas-all{margin-left:auto}
 #atlas-drawer {background:#fff;border-bottom:1px solid var(--rule)}
 #atlas-drawer .xc-find {box-shadow:none;border:0;border-radius:0;max-width:var(--max);padding:16px 0;background:#fff;margin-block:0}
@@ -165,7 +165,7 @@ body[data-atlas] .xc-map-column #map {height:clamp(440px,61vh,680px);min-height:
   .atlas-line nav{border-top:1px solid #ffffff40}
   body[data-atlas] .atlas-line nav a,body[data-atlas] .atlas-tools>*{font:660 13px/1.15 system-ui,sans-serif;min-height:44px}
   body[data-atlas] .atlas-tools{min-height:56px}
-  body[data-atlas] .atlas-tools button {padding-inline:10px;gap:5px}
+  body[data-atlas] .atlas-tools button:where(#atlas-search) {padding-inline:10px;gap:5px}
   .atlas-tools .atlas-all{display:none}
   .atlas-scenery{background-position:62% center;left:49%;mask-image:linear-gradient(90deg,transparent 12%,#000 50%)}
   .atlas-banner{padding-block:17px}
@@ -235,6 +235,7 @@ body[data-atlas] .atlas-chips button{padding-inline:9px}
 .atlas-state .atlas-destinations{margin-inline:18px;border-top:1px solid var(--rule)}
 .atlas-destinations summary{font-size:14px;color:var(--pine)}
 .atlas-destinations .atlas-places{margin:0}
+#atlas-vs{font:inherit;background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
 .atlas-follow{display:flex;flex-wrap:wrap;gap:0 18px}
 body[data-atlas] :is(#atlas-vs,#atlas-near){color:var(--pine);display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:670}
 @supports(grid-template-rows:subgrid) {

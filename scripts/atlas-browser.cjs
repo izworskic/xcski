@@ -121,7 +121,14 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     await input.press('Enter');
     assert.equal(await loc('#xc-find a:focus').getAttribute('href'),'/minnesota/trails/hyland/');
     await page.keyboard.press('Escape');
-    await loc('[data-pair-jump]').click();
+    const compare=loc('button[data-pair-jump]');
+    await compare.click();
+    const atPair=()=>loc('#compare h2').evaluate(el=>el===document.activeElement &&
+      el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<innerHeight/2);
+    assert(await atPair(),tag+' compare focuses the visible pair');
+    await compare.focus();
+    await compare.press('Enter');
+    assert(await atPair(),tag+' keyboard returns to the same comparison');
     await loc('#pair-0').selectOption('MN-hyland');
     await loc('#pair-1').selectOption('WI-lapham');
     await page.waitForFunction(()=>location.hash==='#MN-hyland,WI-lapham');
@@ -132,6 +139,17 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     assert.equal(await loc('#pair-0').inputValue(),'MN-hyland');
     assert.equal(await loc('#pair-1').inputValue(),'WI-lapham');
     assert.equal(await loc('.pair-read .ski-source-link').first().getAttribute('href'),'https://www.threeriversparks.org/page/trail-conditions-cross-country-skiing');
+    if(tag!=='mw'){
+      const [field,id,first]=tag==='mi'?['#xc-trail','vasa','MI-vasa']:
+        tag==='wi'?['#atlas-trail','lapham','WI-lapham']:['#atlas-trail','wirth','MN-wirth'];
+      if(tag==='wi')await loc('#atlas-extent').click();
+      await loc(field).selectOption(id);
+      await loc('button#atlas-vs').click();
+      assert(await atPair(),tag+' chosen trail focuses comparison');
+      assert.equal(await loc('#pair-0').inputValue(),first);
+      assert.equal(await loc('#pair-1').inputValue(),'MN-hyland');
+      assert.equal(new URL(page.url()).hash,'#'+first+',MN-hyland');
+    }
   }
   stale=fail=true;
   for(const [tag,dir] of routes){

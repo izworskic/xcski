@@ -35,7 +35,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
       </div></div>
       <nav class="atlas-tools" aria-label="Quick ${code==='MW'?'Midwest ':''}XC decisions" data-no-ads>
         <button type="button" hidden id="atlas-search" aria-expanded="false" aria-controls="xc-find"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Find a trail</button>
-        <a href="#compare" hidden data-pair-jump>Compare</a>
+        <button type="button" aria-controls="compare" hidden data-pair-jump>Compare</button>
         <a href="${root(code)}weekend/">Weekend</a>
         <a href="${root(code)}storm-watch/">Storms</a>
         <a class="atlas-all" href="${code==='MI'?'#grayling':code==='MW'?'#midwest-state-summary':'#atlas-directory'}">${code==='MW'?'Destinations':'All '+count(code)+' trails'} ↓</a>
@@ -47,7 +47,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
   function comparison(code){
     const defaults={MI:['MI-forbush','MI-vasa'],MN:['MN-hyland','MN-wirth'],WI:['WI-ninemile','WI-iola'],MW:['MI-abr','WI-birkie']};
     return `<section class="atlas-pair" id="compare" hidden data-default="${defaults[code].join(',')}" data-no-ads>
-      <div class="atlas-pair-title"><h2>Compare two trails</h2><a id="pair-link" href="#compare">Bookmark link</a></div>
+      <div class="atlas-pair-title"><h2 tabindex="-1">Compare two trails</h2><a id="pair-link" href="#compare">Bookmark link</a></div>
       <p>Choose two trails, then save the link to check them again before the drive.</p>
       <div class="pair-grid">${['First','Second'].map((x,i)=>`<div><label>${x} trail<select id="pair-${i}"></select></label><div class="pair-read" aria-live="polite"></div></div>`).join('')}</div>
       <p class="atlas-note">Modeled natural snow can differ from the groomed base. Check each operator’s latest report for open loops.</p>
@@ -83,7 +83,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
       .replace('This is a planning check based on your own source review, not a safety rating or an automated opening report.', 'Your check applies only to the trail and visit you choose.')
       .replace("Map tiles are loading. If they do not appear, the 61 trail entries and operator links below remain usable; choose a trail from the selector.", "The trail directory below has links for all 61 trail systems.")
       .replace('Modeled snow: loading','Check local conditions')
-      .replace('<div class="xc-check-fields">','<a id="atlas-vs" hidden>Compare this trail →</a><div class="xc-check-fields">')
+      .replace('<div class="xc-check-fields">','<button type="button" aria-controls="compare" id="atlas-vs" hidden>Compare this trail →</button><div class="xc-check-fields">')
       .replace('Loading snow intelligence…','Looking up the snow…')
       .replace('<div class="xc-map-column">','<div class="xc-map-column"><div class="atlas-map-caption"><h2>Michigan trail map</h2><a href="#xc-weekend-planner">Choose from list ↓</a></div>');
     return html;
@@ -113,7 +113,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
           <div class="atlas-actions"><a class="atlas-primary ski-source-link" id="atlas-source" href="${esc(first.url)}">${esc(first.label)} →</a>
           <a id="atlas-profile" href="${first.path}">Trail details →</a></div>
           <div id="atlas-snow" class="atlas-note"></div>
-          <div class="atlas-follow"><a id="atlas-vs" hidden>Compare this trail →</a><a id="atlas-near" hidden></a></div>
+          <div class="atlas-follow"><button type="button" aria-controls="compare" id="atlas-vs" hidden>Compare this trail →</button><a id="atlas-near" hidden></a></div>
         </article>
       </div>
       <div class="atlas-mapped"><div id="state-xc-map" class="state-map" role="region" aria-label="Map of ${state} cross country ski trail systems"></div>

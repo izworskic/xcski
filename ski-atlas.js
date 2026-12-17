@@ -76,10 +76,6 @@ function startSkiAtlas(trails) {
     selected=t;
     if(!vs)return;
     vs.hidden=!t;
-    if(!t)return;
-    const other=selects.map(el=>el.value).find(id=>id!==key(t));
-    vs.href='#'+key(t)+','+other;
-    vs.textContent='Compare this trail →';
   }
   if(vs)window.addEventListener('atlas-selection',e=>offer(catalog.get(code+'-'+e.detail)));
   for(const [i,select] of selects.entries()){
@@ -104,8 +100,6 @@ function startSkiAtlas(trails) {
     });
     const hash='#'+ids.join(',');
     bookmark.href=hash;
-    shortcuts.forEach(a=>a.href=hash);
-    offer(selected);
     if(changeURL)history.replaceState(null,'',hash);
   }
   function revisit(){
@@ -116,11 +110,21 @@ function startSkiAtlas(trails) {
     pair.scrollIntoView({block:'start'});
   }
   window.addEventListener('hashchange',revisit);
-  for(const anchor of [...shortcuts,vs].filter(Boolean)){
-    anchor.addEventListener('click',()=>{
-      if(location.hash===anchor.hash)revisit();
-    });
+  // Move focus as well as the viewport. Only the bookmark is a navigation link.
+  function compareHere(trail){
+    const ids=selects.map(s=>s.value);
+    if(trail){
+      const id=key(trail);
+      selects[0].value=id;
+      selects[1].value=ids.find(value=>value!==id);
+    }
+    showPair();
+    if(location.hash!==bookmark.hash)history.pushState(history.state,'',bookmark.hash);
+    pair.querySelector('h2').focus({preventScroll:true});
+    pair.scrollIntoView({block:'start'});
   }
+  shortcuts.forEach(button=>button.addEventListener('click',()=>compareHere()));
+  if(vs)vs.addEventListener('click',()=>compareHere(selected));
   const copy=ui('button','Copy link');
   copy.type='button';
   let resetCopy;
@@ -141,7 +145,7 @@ function startSkiAtlas(trails) {
     });
   }
   pair.hidden=false;
-  shortcuts.forEach(a=>{a.hidden=false});
+  shortcuts.forEach(button=>{button.hidden=false});
   showPair();
   if(initial)requestAnimationFrame(revisit);
 
