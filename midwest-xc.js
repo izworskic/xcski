@@ -138,6 +138,7 @@
       const liveCount = rows.filter(r => r.live?.decisionEligible).length;
       const pending = results.reduce((sum,r) => sum + (r.liveLayer.payload.providers || []).filter(p=>p.status==='permission-pending').length, 0);
       if (freshness) freshness.textContent = `State-level radar from ${rows.length}/${ctx.totalTrails} systems · same-local-hour change · weekend direction · storm-window signals · ${liveCount} fresh official provider update${liveCount===1?'':'s'} · ${pending} provider permission${pending===1?'':'s'} pending${failedStates.length ? ` · partial: ${failedStates.join(', ')} unavailable` : ''}.`;
+      if (freshness) freshness.textContent = XC_MODEL.timestamps() + " · " + freshness.textContent;
       if (status) status.textContent = failedStates.length ? 'State radar · partial' : offseason ? 'Preseason routing mode' : 'State radar live';
     } catch (error) {
       console.warn('Midwest XC gateway radar unavailable:', error);

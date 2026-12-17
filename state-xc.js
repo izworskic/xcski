@@ -119,7 +119,7 @@
             <div><small>Best window</small><strong>${esc(r.bestWindow.label)}</strong><span>${esc(r.bestWindow.detail)}</span></div>
             <div><small>Confidence</small><strong>${esc(r.confidence.label)}</strong><span>${esc(r.confidence.detail)}</span></div>
           </div>
-          <div class="state-metrics"><span><b>${r.depth.toFixed(1)}&quot;</b><small>modeled base</small></span><span><b>${r.snow24.toFixed(1)}&quot;</b><small>24h snow</small></span><span><b>${r.snow72.toFixed(1)}&quot;</b><small>72h snow</small></span><span><b>${Math.round(r.temp)}°F</b><small>now</small></span>${deltaMetric(r)}${r.live?.baseMinIn != null ? `<span><b>${r.live.baseMinIn}${r.live.baseMaxIn != null && r.live.baseMaxIn !== r.live.baseMinIn ? `–${r.live.baseMaxIn}` : ''}&quot;</b><small>reported base</small></span>` : ''}</div>
+          <div class="state-metrics"><span><b>${r.depth.toFixed(1)}&quot;</b><small>modeled depth</small></span><span><b>${r.snow24.toFixed(1)}&quot;</b><small>24h snow</small></span><span><b>${r.snow72.toFixed(1)}&quot;</b><small>72h snow</small></span><span><b>${Math.round(r.temp)}°F</b><small>now</small></span>${deltaMetric(r)}${r.live?.baseMinIn != null ? `<span><b>${r.live.baseMinIn}${r.live.baseMaxIn != null && r.live.baseMaxIn !== r.live.baseMinIn ? `–${r.live.baseMaxIn}` : ''}&quot;</b><small>reported base</small></span>` : ''}</div>
           <div class="state-source"><small>Status source</small><strong>${esc(r.live?.provider || r.sourceProvider)}</strong><span>${r.live?.updatedAt ? `official update ${new Date(r.live.updatedAt).toLocaleString()}` : esc(r.pass || 'Check operator rules')}</span></div>
         </div>
       </article>`).join('');
@@ -156,15 +156,15 @@
           root.innerHTML = `<div class="state-empty"><strong>Preseason mode.</strong><p>${esc(ctx.preseason)}</p></div>`;
           if (status) status.textContent='Preseason';
           const pending = (liveLayer.payload.providers || []).filter(p=>p.status==='permission-pending').length;
-          if (fresh) fresh.textContent=`Weather checked · Open-Meteo 8-day forecast · live-ingestion engine ready · ${pending} provider permission${pending===1?'':'s'} pending.`;
+          if (fresh) fresh.textContent=`${XC_MODEL.stamp(modelPayload)} · Open-Meteo 8-day forecast · live-ingestion engine ready · ${pending} provider permission${pending===1?'':'s'} pending.`;
           return;
         }
       }
       if (status) status.textContent='Live winter board';
-      const updated = new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'numeric',minute:'2-digit'}).format(new Date());
+      const updated = XC_MODEL.stamp(modelPayload);
       const liveCount = (liveLayer.payload.records || []).filter(r=>r.decisionEligible).length;
       const pending = (liveLayer.payload.providers || []).filter(p=>p.status==='permission-pending').length;
-      if (fresh) fresh.textContent=`Weather updated ${updated} ${zoneLabel} · Open-Meteo 8-day forecast · day-over-day compares the same local hour · ${liveCount} fresh official provider update${liveCount===1?'':'s'} · ${pending} provider permission${pending===1?'':'s'} pending`;
+      if (fresh) fresh.textContent=`${updated} · Open-Meteo 8-day forecast · day-over-day compares the same local hour · ${liveCount} fresh official provider update${liveCount===1?'':'s'} · ${pending} provider permission${pending===1?'':'s'} pending`;
       renderRows(rows,'all');
       document.querySelectorAll('[data-state-filter]').forEach(btn => btn.addEventListener('click',()=>{
         document.querySelectorAll('[data-state-filter]').forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -211,10 +211,11 @@
       const delta = Number.isFinite(comparison.delta) ? `${comparison.delta>0?'+':''}${comparison.delta}` : '—';
       trailRoot.innerHTML=`
         ${liveLabel(live)}
+        <p class="xc-stamp">${esc(XC_MODEL.stamp(modelPayload))} · Open-Meteo</p>
         <div class="state-trail-score"><div><small>Modeled natural-snow score</small><b>${intel.snowScore}<span>/100 · ${XC_INTEL.scoreWord(intel.snowScore)}</span></b></div><p>${esc(intel.surface.detail)}</p></div>
         <div class="state-decision-grid"><div><small>Surface</small><strong>${esc(intel.surface.label)}</strong><span>${esc(intel.surface.detail)}</span></div><div><small>Best window</small><strong>${esc(intel.bestWindow.label)}</strong><span>${esc(intel.bestWindow.detail)}</span></div><div><small>Confidence</small><strong>${esc(confidence.label)}</strong><span>${esc(confidence.detail)}</span></div></div>
         ${trailForecast({weekend,storm})}
-        <div class="state-metrics"><span><b>${intel.depth.toFixed(1)}&quot;</b><small>modeled base</small></span><span><b>${intel.snow24.toFixed(1)}&quot;</b><small>24h snow</small></span><span><b>${intel.snow72.toFixed(1)}&quot;</b><small>72h snow</small></span><span><b>${Math.round(intel.temp)}°F</b><small>now</small></span><span><b>${Math.round(intel.maxToday)}°F</b><small>today high</small></span><span><b>${intel.snowTomorrow.toFixed(1)}&quot;</b><small>tomorrow snow</small></span><span><b>${delta}</b><small>vs yesterday</small></span>${live?.baseMinIn != null ? `<span><b>${live.baseMinIn}${live.baseMaxIn != null && live.baseMaxIn !== live.baseMinIn ? `–${live.baseMaxIn}` : ''}&quot;</b><small>official reported base</small></span>` : ''}</div>`;
+        <div class="state-metrics"><span><b>${intel.depth.toFixed(1)}&quot;</b><small>modeled depth</small></span><span><b>${intel.snow24.toFixed(1)}&quot;</b><small>24h snow</small></span><span><b>${intel.snow72.toFixed(1)}&quot;</b><small>72h snow</small></span><span><b>${Math.round(intel.temp)}°F</b><small>now</small></span><span><b>${Math.round(intel.maxToday)}°F</b><small>today high</small></span><span><b>${intel.snowTomorrow.toFixed(1)}&quot;</b><small>tomorrow snow</small></span><span><b>${delta}</b><small>vs yesterday</small></span>${live?.baseMinIn != null ? `<span><b>${live.baseMinIn}${live.baseMaxIn != null && live.baseMaxIn !== live.baseMinIn ? `–${live.baseMaxIn}` : ''}&quot;</b><small>official reported base</small></span>` : ''}</div>`;
     } catch (error) {
       console.warn('State trail intelligence unavailable',error);
       trailRoot.innerHTML='<div class="state-empty"><strong>Live model unavailable.</strong><p>Verify the official trail source before traveling.</p></div>';

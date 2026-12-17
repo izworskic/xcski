@@ -62,8 +62,8 @@
       const offSeason = month >= 5 && month <= 10;
       const state = document.getElementById('region-board-state');
       const freshness = document.getElementById('region-freshness');
-      const updated = new Intl.DateTimeFormat('en-US', { timeZone:'America/Detroit', hour:'numeric', minute:'2-digit' }).format(new Date());
-      if (freshness) freshness.textContent = `Updated ${updated} ET · ${trails.length} regional trailheads · Open-Meteo + audited status sources`;
+      const updated = XC_MODEL.stamp(modelPayload);
+      if (freshness) freshness.textContent = `${updated} · ${trails.length} regional trailheads · Open-Meteo + audited status sources`;
 
       if (offSeason) {
         const watch = rows.filter(r => r.snowTomorrow >= .5).sort((a,b) => b.snowTomorrow - a.snowTomorrow).slice(0,3);

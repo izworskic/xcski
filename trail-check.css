@@ -1,0 +1,100 @@
+/* One reading order for stand-alone trail pages and the three state catalogs. */
+.xc-check, .xc-find, .xc-routes {
+  --pine:#075a4d;
+  --deep:#0c3142;
+  font: 16px/1.45 system-ui,sans-serif;
+  text-align:left;
+  color:var(--deep);
+  overflow-wrap:anywhere;
+}
+.xc-check {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(215px,auto);
+  gap:10px 26px;
+  align-items:center;
+  padding:20px 24px 12px;
+  background:#fff;
+  border-radius:0 15px 15px 0;
+  border-left:5px solid var(--pine);
+  box-shadow:0 5px 18px #112c3e0a;
+  margin:0 0 18px;
+}
+.xc-check h2 {font:750 clamp(20px,3vw,26px)/1.18 Georgia,serif; margin:0 0 6px;color:var(--deep)}
+.xc-check p {font: 15px/1.48 system-ui,sans-serif;color:#334d59; margin:0;max-width:62ch}
+.xc-check .xc-report {
+  background:var(--pine);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 17px;
+  min-height:50px;
+  gap:16px;
+  border-radius:9px;
+  text-decoration:none;
+  font-size:15px;
+  font-weight:730;
+}
+.xc-report:hover {background:#083c36}
+.xc-routes {display:flex;flex-wrap:wrap;column-gap:20px;align-items:center;grid-column:1/-1}
+.xc-check .xc-routes {border-top:1px solid #d5e5e3;padding-top:3px}
+.xc-routes a,.xc-credit a,.xc-find a {display:inline-flex;align-items:center;min-height:44px;color:#145477;text-decoration:underline;text-underline-offset:3px;font:700 14px/1.36 system-ui,sans-serif}
+.xc-credit {margin:0 auto;max-width:1160px;padding:0 20px;color:#223f50;font:14px/1.4 system-ui,sans-serif}
+.xc-find {max-width:1160px;margin:0 auto 14px;padding:16px 18px;border-radius:14px;background:white;border:1px solid #c1d4d7}
+.xc-find .xc-fields {display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end}
+.xc-find label {display:grid;gap:5px;min-width:0;color:var(--deep);font:700 14px/1.4 system-ui,sans-serif}
+.xc-find :is(input,select,button) {padding:9px 10px;min-height:46px;font:16px/1.3 system-ui,sans-serif;border:1px solid #5d7984;border-radius:7px;color:var(--deep);background:#fff;width:100%;min-width:0}
+.xc-find button {color:#fff;background:var(--pine);font-weight:700;cursor:pointer}
+.xc-find input::placeholder {color:#526974}
+.xc-find :is(button,[hidden])[hidden], .xc-find[hidden] {display:none}
+.xc-find output:not(:empty) {display:block;padding:12px 0 4px;color:var(--pine);font-size:15px;font-weight:680}
+.xc-find ul {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.xc-find li {border-top:1px solid #d4e3e3;min-width:0}
+.xc-find a {padding:9px 0;display:flex;align-items:start;flex-direction:column;width:100%;font-size:16px;text-decoration:none}
+.xc-find a:hover {text-decoration:underline}
+.xc-find a span {font-size:14px;color:#455f70;font-weight:460}
+.xc-find button[data-more] {margin-top:12px}
+:is(.xc-check,.xc-find,.xc-routes,.xc-credit) :focus-visible {outline:3px solid #aa4500;outline-offset:3px;scroll-margin:100px}
+.trail-hero,.state-trail-hero,.state-hero,.midwest-hero,.region-hero,.forecast-hero {padding:26px 0 18px}
+.trail-hero h1,.state-trail-hero h1 {font-size:clamp(34px,5vw,59px);line-height:1.04;letter-spacing:-.035em;overflow-wrap:anywhere}
+.trail-hero .trail-chips,.state-trail-hero .state-tags {margin:10px 0 0}
+.trail-hero .trail-chip,.state-trail-hero .state-tag {padding:4px 9px}
+body.midwest-xc .midwest-top a,body .forecast-top a {color:white}
+body.midwest-xc {--mw-muted:#435e6c}
+body.midwest-xc .midwest-hero p,.state-hero .xc-routes a,.region-hero .xc-routes a {color:#234c60}
+body.midwest-xc .midwest-hero h1, .state-hero h1, .forecast-hero h1,.region-hero h1 {font-size:clamp(34px,5vw,58px);line-height:1.04;overflow-wrap:anywhere}
+.xc-chooser-mi {padding:0 18px;max-width:1220px;margin:18px auto}
+.xc-chooser-mi .xc-find {margin:0}
+@media(max-width:780px){
+ .xc-find .xc-fields {grid-template-columns:1fr 1fr;gap:9px}
+ .xc-find .xc-fields label:first-child,.xc-find .xc-fields button {grid-column:1/-1}
+ .xc-find ul {grid-template-columns:1fr}
+ .xc-find {padding:13px}
+ .xc-check {grid-template-columns:minmax(0,1fr);padding:14px 15px 5px;gap:12px}
+ .xc-routes {column-gap:14px}
+ .xc-check .xc-routes {border:0;padding:0;margin-top:-7px}
+ .trail-hero,.state-trail-hero,.state-hero,.region-hero,.forecast-hero,body.midwest-xc .midwest-hero {padding:19px 0 14px}
+ .trail-hero .trail-town,.state-trail-hero p {margin:6px 0}
+ .state-trail-hero .state-tags,.trail-hero .trail-chips {gap:5px}
+ .state-trail-hero .state-tag,.trail-hero .trail-chip {font-size:12px}
+ .state-top .state-wrap, .midwest-top .midwest-wrap,.forecast-top .forecast-wrap {gap:3px}
+ .state-top,.midwest-top,.forecast-top {padding:9px 0}
+}
+.card-actions {flex-wrap:wrap;gap:5px 14px}
+.card-actions .xc-profile {display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.3 system-ui;color:#12577d}
+.xc-stamp {font:700 14px/1.4 system-ui;color:#204f63}
+#local-trails {scroll-margin-top:16px;margin-top:18px}
+body.midwest-xc .midwest-kicker,body.midwest-xc .midwest-paths small,body.forecast-page .forecast-kicker {color:#315a72}
+body.forecast-page {--fp-muted:#435b6b}
+.forecast-footer .forecast-wrap {color:#405767}
+.xc-weekend-heading .kicker,.hero .kicker {color:#993d0b}
+.card .chip.chip-lit {color:#69450c}
+.state-map .leaflet-control-attribution a, .leaflet-control-attribution a {text-decoration:underline}
+.xc-find button[data-clear] {background:#ecf5f2;color:#064e45;border:1px solid #96b4ae}
+#xc-find {scroll-margin-top:130px}
+.xc-report span {width:12px;height:12px;flex:none;border-right:2px solid;border-top:2px solid;position:relative}
+.xc-report span:after {content:"";position:absolute;top:3px;right:-2px;width:15px;height:2px;background:currentColor;transform:rotate(-45deg)}
+.hero-guide-link a {display:inline-flex;min-height:44px;align-items:center}
+.hero-guide-link {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+
+.hero-guide-link a[hidden] {display:none}

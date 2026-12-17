@@ -166,5 +166,47 @@ const css = [
 
 await writeFile(path.join(out, "weekend-verdict.css"), css + "\n");
 await cp(path.join(root, "weekend-verdict.js"), path.join(out, "weekend-verdict.js"));
+function replaceRange(source, startMarker, endMarker, replacement, label) {
+  const start = source.indexOf(startMarker);
+  if (start < 0) throw new Error(`${label}: start marker missing`);
+  const endStart = source.indexOf(endMarker, start);
+  if (endStart < 0) throw new Error(`${label}: end marker missing`);
+  const end = endStart + endMarker.length;
+  return source.slice(0,start) + replacement + source.slice(end);
+}
+
+// The original map's duplicate weather call used array positions and treated
+// missing depth as zero. Wait for deferred scripts and share the board snapshot.
+function patchMap(html) {
+  html = replaceRange(html,'(async () => {\n  const now = new Date();', '      depths.push(depth);',
+    `document.addEventListener("DOMContentLoaded", async () => {
+  const month = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",month:"numeric"}).format(new Date()));
+  const offMonth = month >= 5 && month <= 10;
+  try {
+    const payload = await XC_MODEL.state("michigan");
+    const byId = XC_MODEL.byId(payload);
+    const depths = [];
+    TRAILS.forEach(t => {
+      const current = byId.get(t.id)?.current;
+      const depth = current?.depth, new3 = current?.snow72, temp = current?.temp;
+      if (![depth,new3,temp].every(Number.isFinite) || depth < 0 || new3 < 0) {
+        const missing = document.querySelector('.ledger[data-id="' + t.id + '"]');
+        if (missing) missing.textContent = "Model unverified";
+        return;
+      }
+      depths.push(depth);`, 'map snapshot');
+  html = replaceRange(html, '    const med = depths.length ?', '    const dotColors =',
+    `    if (!depths.length) throw new Error("No usable modeled snow");
+    const mid = Math.floor(depths.length/2);
+    const med = depths.length % 2 ? depths[mid] : (depths[mid-1]+depths[mid])/2;
+    const [cls] = read(med, 0, 32, offMonth);
+    const st = document.getElementById("status-text");
+    st.textContent = cls === "off" ? "Off season" : "Modeled median snow depth: " + med.toFixed(1) + " in · " + depths.length + " trailheads · " + XC_MODEL.stamp(payload) + " · Open-Meteo";
+    const dotColors =`,'map time');
+  html = html.replace('})();\n\nwindow.XC_TRAILS', '});\n\nwindow.XC_TRAILS');
+  if (!html.includes('});\n\nwindow.XC_TRAILS')) throw new Error('Map listener end missing');
+  return html;
+}
+html = patchMap(html);
 await writeFile(indexPath, html);
 console.log("Built map-first weekend decision panel against all 61 Michigan trailheads; map, markers, model and forecast share the same selected trail.");

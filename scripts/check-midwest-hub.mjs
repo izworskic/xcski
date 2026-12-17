@@ -13,7 +13,7 @@ const mn=readFileSync('dist/minnesota/index.html','utf8');
 
 if(!html.includes('<h1>Find your Midwest XC starting point</h1>')) fail('skier-first Midwest H1 missing');
 if(!html.includes('<link rel="canonical" href="https://xcski.chrisizworski.com/midwest/">')) fail('Midwest canonical missing');
-if(!html.includes('This page is a doorway, not a 172-trail horse race.')) fail('Midwest routing purpose missing');
+if(!html.includes('Search 172 cross-country ski areas') || !html.includes('id="xc-find"') || !html.includes('compare the weekend snow forecast across all three states')) fail('Midwest trail and weekend routing missing');
 for(const persona of ['Local / day skier','Weekend traveler','Storm chaser','Reliability seeker']) if(!html.includes(persona)) fail(`persona path missing: ${persona}`);
 for(const state of ['Michigan','Wisconsin','Minnesota']) if(!html.includes(state)) fail(`state missing: ${state}`);
 for(const shortcut of ['Southeast Michigan','Birkie Country','Twin Cities','North Shore','Keweenaw']) if(!html.includes(shortcut)) fail(`regional shortcut missing: ${shortcut}`);
