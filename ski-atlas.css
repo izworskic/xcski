@@ -263,3 +263,76 @@ body[data-atlas] :is(#atlas-vs,#atlas-near){color:var(--pine);display:inline-fle
   body[data-atlas] .atlas-explore{display:block}
   body[data-atlas] .atlas-all{display:inline-flex;margin-left:0}
 }
+
+body[data-atlas=MI] .atlas-banner{padding-block:14px}
+body[data-atlas=MI] .atlas-lead{display:none}
+body[data-atlas=MI] .bar .wrap{width:100%;padding-top:8px}
+body[data-atlas=MI] .atlas-banner h1{margin-bottom:0}
+body[data-atlas] .ski-field{max-width:var(--max);margin:24px auto;padding:18px 22px;border-left:4px solid var(--rust);background:white}
+body[data-atlas] .ski-field h2{font-size:clamp(23px,2vw,30px);margin:0 0 8px}
+body[data-atlas] .ski-field p{margin:0;max-width:78ch}
+body[data-atlas] .ski-field a{color:var(--pine);font-weight:700;text-decoration:underline}
+#ski-title:focus{outline:0}
+#ski-title:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+/* Keep the local decision above the map while keeping every control reachable. */
+#local-ski{width:min(var(--max),100% - 2 * var(--edge));margin:auto;overflow-wrap:anywhere}
+#ski-origin,.ski-input,.ski-tune,.ski-links,.ski-top{display:flex;align-items:center;gap:8px}
+#ski-origin{padding:16px 0;justify-content:space-between;border-bottom:1px solid var(--rule);gap:16px;align-items:end}
+.ski-entry{flex:1;min-width:0}
+.ski-entry label{display:block;font:700 19px/1.2 var(--serif);color:var(--ink);margin:0 0 6px}
+#local-ski :is(button,input,select),body[data-atlas] .ski-focused button{
+  border:1px solid #819993;border-radius:7px;background:white;color:var(--pine);
+  min-height:46px;margin:0;padding:7px 12px;font:700 15px/1.3 system-ui,sans-serif;min-width:0;width:auto;box-shadow:none
+}
+#local-ski input{font-size:16px;font-weight:450;color:var(--ink);flex:1}
+#local-ski input::placeholder{color:#485b60;opacity:1}
+#local-ski .ski-submit,#local-ski button:hover,body[data-atlas] .ski-focused button:hover{background:var(--pine);color:white;border-color:var(--pine)}
+#local-ski .ski-submit:hover{background:#18353c}
+#ski-content{scroll-margin-top:16px}
+.ski-top{justify-content:space-between}
+#local-ski h2{margin:14px 0 10px}
+#ski-progress{color:var(--mute);font-size:15px;max-width:75ch;margin-bottom:14px}
+#ski-list{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ski-choice{background:white;border-top:4px solid #90a79f;padding:clamp(14px,2vw,26px);box-shadow:0 2px 8px #3038380a}
+.ski-choice:first-child{border-color:var(--rust)}
+.ski-choice:first-child .atlas-eyebrow{color:var(--rust)}
+#local-ski h3{font:700 clamp(23px,2.4vw,31px)/1.14 var(--serif);letter-spacing:-.024em;margin:7px 0;color:var(--ink)}
+.ski-choice .ski-flags,.ski-pair-reading{display:block;font:550 14px/1.4 system-ui,sans-serif;color:var(--mute);margin:8px 0}
+.ski-facts{font:15px/1.45 system-ui,sans-serif;color:var(--ink);margin:12px 0}
+body[data-atlas] .ski-facts p{margin:5px 0;font:inherit;color:inherit}
+body[data-atlas] .ski-facts small{display:block;color:var(--mute);margin:5px 0;font:normal 13px/1.42 system-ui,sans-serif}
+.ski-snow{display:grid;grid-template-columns:1fr 1fr;background:var(--mist);padding:12px 0;border-radius:7px}
+.ski-snow div{text-align:center;font-weight:600;font-size:14px}
+.ski-snow div+div{border-left:1px solid #a4b6b2}
+.ski-snow b{display:block;font:700 28px/1.1 var(--serif);letter-spacing:-.025em}
+body[data-atlas] .ski-facts .ski-voice{margin:12px 0;color:var(--pine);font:700 18px/1.36 var(--serif)}
+.ski-links{flex-wrap:wrap;margin:12px 0 3px}
+body[data-atlas] :is(.ski-links a,a.ski-drive,#ski-list>a){display:inline-flex;align-items:center;color:var(--pine);text-decoration:underline;min-height:46px;font:700 15px/1.3 system-ui,sans-serif}
+body[data-atlas] :is(a.ski-drive,.ski-links a.ski-source-link){background:var(--mist);border:1px solid var(--pine);border-radius:7px;padding:10px 12px;text-decoration:none;justify-content:center;text-align:center}
+body[data-atlas] #ski-list .ski-links a.ski-source-link{color:#fff;background:var(--pine)}
+body[data-atlas] :is(.ski-links a,a.ski-drive):hover{text-decoration:underline}
+body[data-atlas] .ski-focused{margin:10px 0}
+body[data-atlas] .ski-focused a.ski-drive{margin:0 8px 5px 0}
+body[data-atlas] .pair-read a.ski-drive{display:flex;margin-top:10px;white-space:normal}
+#local-ski details{font:14px/1.5 system-ui,sans-serif;color:var(--mute);max-width:78ch}
+#ski-method{margin-top:8px}
+@media(max-width:1040px){
+  #ski-origin{display:block;padding:10px 0}
+  .ski-tune{margin-top:6px}
+  #local-ski .ski-tune>*{flex:auto}
+}
+@media(max-width:700px){
+  #ski-list{grid-template-columns:1fr;gap:12px}
+  #local-ski :is(button,select){font-size:14px;padding:6px 9px;min-height:44px}
+  .ski-input,.ski-tune{gap:5px}
+  .ski-entry label{font-size:17px}
+  #local-ski .ski-tune>*{padding:4px 2px;font-size:13px;min-width:0}
+  #ski-gps{white-space:normal;line-height:1.15;max-width:27%}
+  #ski-feature{max-width:32%}
+  #ski-day{max-width:22%}
+  #ski-radius{max-width:21%}
+  #local-ski .ski-links a{flex:1 1 100%}
+  #local-ski .ski-links a:not([class]){flex:1 1 auto}
+  #ski-progress{font-size:14px}
+  .ski-choice .atlas-eyebrow{font-size:11px;letter-spacing:.08em}
+}

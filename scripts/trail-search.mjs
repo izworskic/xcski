@@ -8,6 +8,7 @@ const pages = json('dist/search-discovery.json').urls.map(u => new URL(u).pathna
 const origin = 'https://xcski.chrisizworski.com';
 const person = 'https://chrisizworski.com/#person';
 import {buildHubs} from './nordic-hubs.mjs';
+import localEngine from '../xc-local.js';
 const date = '2026-12-16';
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const graphPattern = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
@@ -43,7 +44,7 @@ const choices = [...trails.values()].map(({id,name,town,code,state,path,region,s
   ({name,town,code,state,path,region,skate:!!skate,lit:!!lit,rentals:!!rentals,alias:alias[id] || ''}))
   .sort((a,b) => a.name.localeCompare(b.name,'en'));
 writeFileSync('dist/trail-finder.js', read('trail-finder.js')+'\nmountTrailFinder('+JSON.stringify(choices)+');\n');
-for (const asset of ['trail-check.css','xc-coverage.png']) copyFileSync(asset,'dist/'+asset);
+for (const asset of ['xc-local.js','trail-check.css','xc-coverage.png']) copyFileSync(asset,'dist/'+asset);
 
 function finder(code) {
   const options = Object.entries(states).map(([key,value]) => `<option value="${key}"${code === key ? ' selected' : ''}>${value}</option>`);
@@ -93,16 +94,18 @@ function check(t) {
   return `<section class="xc-check" data-no-ads aria-label="Local trail check">
     <div><h2>${hint ? 'Before you ski' : 'Check access and trail conditions'}</h2><p>${esc(tip)}</p></div>
     <a class="xc-report ski-source-link" href="${esc(url)}">${esc(label)} <span aria-hidden="true"></span></a>
-    <nav class="xc-routes" aria-label="Plan this ski trip">${local}<a href="${t.regionPath}">${esc(t.region)} trails</a><a href="${prefix(t.code)}weekend/">Weekend forecast</a></nav>
-  </section>`;
+    <p data-spot="${esc(JSON.stringify({code:t.code,lat:t.lat,lon:t.lon}))}"></p>
+    <div><a class="xc-report xc-drive" rel="noopener noreferrer" target="_blank" href="${esc(localEngine.directions(t))}">Google Maps directions</a><small>Confirm winter parking before you leave.</small></div>
+    <nav class="xc-routes" aria-label="Plan this ski trip"><a href="${prefix(t.code)}#near-${t.code}-${t.id}">Find a nearby backup</a>${local}<a href="${t.regionPath}">${esc(t.region)} trails</a><a href="${prefix(t.code)}weekend/">Weekend forecast</a></nav>
+  </section><script defer src="/xc-local.js"></script>`;
 }
 const dnr = 'https://www.michigan.gov/dnr/things-to-do/winter/cross-country-skiing';
 
 const hubs = {
-  '/': ['Michigan Cross-Country Ski Conditions & 61-Trail Map','Statewide Michigan cross-country ski conditions for 61 trail systems. Find a trail on the map, compare modeled snow and check local grooming sources.'],
-  '/minnesota/': ['Minnesota Cross-Country Ski Conditions & Trail Map','Find 60 Minnesota ski areas from the Twin Cities to the North Shore. Compare snow forecasts, lighted trails, rentals and snowmaking options.'],
-  '/wisconsin/': ['Wisconsin Cross-Country Ski Conditions & Trail Map','Find 51 Wisconsin ski areas from the Kettle Moraine to Birkie country. Compare snow forecasts, state park trails and night skiing.'],
-  '/midwest/': ['Midwest Cross-Country Ski Conditions | MI, WI & MN','Find a trail by town across Michigan, Wisconsin and Minnesota. Compare weekend snow forecasts, look for rentals and check local grooming information.']
+  '/': ['Michigan Cross-Country Ski Conditions & 61-Trail Map','Statewide Michigan cross-country ski conditions for 61 trail systems. Find nearby trails, station snowfall, snow depth, grooming links and directions.'],
+  '/minnesota/': ['Minnesota Cross-Country Ski Conditions & Trail Map','Check Minnesota ski trails near you, from Hyland and Wirth to Duluth. See nearby snow depth, grooming links, snowmaking loops and pass information.'],
+  '/wisconsin/': ['Wisconsin Cross-Country Ski Conditions & Trail Map','Find Wisconsin ski trails near Wausau, Madison or Birkie country. Check nearby snowfall, snow depth, trail passes, grooming reports and lighted loops.'],
+  '/midwest/': ['Midwest Cross-Country Ski Conditions | MI, WI & MN','Find nearby cross-country ski trails along the Michigan, Wisconsin and Minnesota borders. Check station snow, grooming links and driving directions.']
 };
 const intents = {
   'twin-cities':'Twin Cities Cross-Country Ski Trails & Conditions',
@@ -143,7 +146,7 @@ function metadata(html,path,title,description) {
   const nodes = schema['@graph'] || [schema];
   const page = nodes.find(node => ['CollectionPage','WebPage'].includes(node['@type']));
   assert.equal(page.url,origin+path);
-  Object.assign(page,{name:title,description,dateModified:hubs[path]?'2026-12-17':date,author:{'@id':person},publisher:{'@id':person}});
+  Object.assign(page,{name:title,description,dateModified:(hubs[path]||trails.has(path))?'2026-12-17':date,author:{'@id':person},publisher:{'@id':person}});
   if (!nodes.some(n => n['@id']===person)) nodes.push({'@type':'Person','@id':person,name:'Chris Izworski',url:'https://chrisizworski.com/'});
   const data = schema['@graph'] ? schema : {'@context':'https://schema.org','@graph':nodes};
   if (!schema['@graph']) delete page['@context'];
@@ -162,6 +165,9 @@ function metadata(html,path,title,description) {
   return html.replace('</head>','<link rel="stylesheet" href="/trail-check.css"></head>');
 }
 
+for(const t of trails.values()){
+  if(t.code==='MI'&&['forbush','huronmeadows'].includes(t.id))t.snowmaking=true;
+}
 const renderHub = buildHubs({states, trails:[...trails.values()], details, esc, prefix});
 const titles = new Set();
 for (const path of pages) {
@@ -206,6 +212,6 @@ for (const xml of ['sitemap.xml','forecast-sitemap.xml','midwest/sitemap.xml',..
   const path = 'dist/'+xml;
   const dated=read(path).replace(/<lastmod>[^<]+<\/lastmod>/g,'<lastmod>'+date+'</lastmod>');
   writeFileSync(path,dated.replace(/<loc>([^<]+)<\/loc>(\s*)<lastmod>[^<]+<\/lastmod>/g,(tag,link,gap)=>
-    hubs[new URL(link).pathname] ? '<loc>'+link+'</loc>'+gap+'<lastmod>2026-12-17</lastmod>' : tag));
+    hubs[new URL(link).pathname] || trails.has(new URL(link).pathname) ? '<loc>'+link+'</loc>'+gap+'<lastmod>2026-12-17</lastmod>' : tag));
 }
 console.log('Built '+titles.size+' distinct ski search pages and '+trails.size+' trail checks.');

@@ -101,6 +101,47 @@ async function fetchChunk(trails, timezone) {
   }
 }
 
+// Last completed local hour. Preserve the legacy numeric contract by withholding
+// incomplete records. A missing input must not become a report of bare ground.
+function validSnow(d,index){
+  const h=d.hourly, values=h.snowfall?.slice(index-71,index+1);
+  const clean=n=>Number.isFinite(n)&&n>=0;
+  return index>=71 && clean(h.snow_depth?.[index]) &&
+    values?.length===72 && values.every(clean) &&
+    Number.isFinite(h.temperature_2m?.[index]) && h.rain?.slice(index-23,index+1).length===24 &&
+    h.rain.slice(index-23,index+1).every(clean);
+}
+function modelRow(d,trail){
+    if(!d?.current?.time || !Array.isArray(d.hourly?.time) || !Array.isArray(d.daily?.time))return null;
+    const hour=d.current.time.slice(0,13)+':00';
+    const index=d.hourly.time.indexOf(hour);
+    const di=d.daily.time.indexOf(hour.slice(0,10));
+    if(!validSnow(d,index)||di<0)return null;
+    d={...d,current:{...d.current,time:hour}};
+    const comparison = XC_INTEL.compareYesterday(d);
+    const previous=validSnow(d,index-24);
+    const outlook=XC_FORECAST.weekendOutlook(d);
+    const complete=day=>{
+      const i=d.daily.time.indexOf(day?.date);
+      return i>=0 && Number.isFinite(d.daily.snowfall_sum?.[i]) && d.daily.snowfall_sum[i]>=0 &&
+        validSnow(d,d.hourly.time.indexOf(day.date+'T12:00'));
+    };
+    const weekend=outlook?.available && (!complete(outlook.saturday)||!complete(outlook.sunday))
+      ? {available:false,reason:'Incomplete weekend snow forecast.'}:outlook;
+    const stormOK=['snowfall','rain','snow_depth','temperature_2m'].every(k=>
+      d.hourly[k]?.length===d.hourly.time.length&&d.hourly[k].slice(index).every(Number.isFinite));
+    return {
+      id:trail.id, current:compactCurrent(comparison.current),
+      delta:previous&&Number.isFinite(comparison.delta)?comparison.delta:null,
+      surfaceChanged:previous&&Boolean(comparison.surfaceChanged),
+      bestWindowChanged:previous&&Boolean(comparison.bestWindowChanged),
+      previousSurface:previous?comparison.previous?.surface?.label||null:null,
+      previousBestWindow:previous?comparison.previous?.bestWindow?.label||null:null,
+      weekend:compactWeekend(weekend),
+      storm:compactStorm(stormOK?XC_FORECAST.stormWindow(d):null)
+    };
+}
+
 async function buildStateSnapshot(stateKey) {
   const state = registry.states[stateKey];
   if (!state) throw new Error(`Unknown state ${stateKey}`);
@@ -109,21 +150,7 @@ async function buildStateSnapshot(stateKey) {
   const weather = (await Promise.all(chunks.map(chunk => fetchChunk(chunk, state.timezone)))).flat();
   if (weather.length !== state.trails.length) throw new Error(`Weather coverage ${weather.length}/${state.trails.length}`);
 
-  const rows = state.trails.map((trail, index) => {
-    const d = weather[index];
-    const comparison = XC_INTEL.compareYesterday(d);
-    return {
-      id: trail.id,
-      current: compactCurrent(comparison.current),
-      delta: Number.isFinite(comparison.delta) ? comparison.delta : null,
-      surfaceChanged: Boolean(comparison.surfaceChanged),
-      bestWindowChanged: Boolean(comparison.bestWindowChanged),
-      previousSurface: comparison.previous?.surface?.label || null,
-      previousBestWindow: comparison.previous?.bestWindow?.label || null,
-      weekend: compactWeekend(XC_FORECAST.weekendOutlook(d)),
-      storm: compactStorm(XC_FORECAST.stormWindow(d))
-    };
-  });
+  const rows = state.trails.map((trail,index)=>modelRow(weather[index],trail)).filter(Boolean);
 
   return {
     version: 1,
@@ -170,5 +197,5 @@ async function handler(req, res) {
   }
 }
 
-handler._test = { buildStateSnapshot, compactCurrent, compactWeekend, compactStorm };
+handler._test = { modelRow, validSnow, buildStateSnapshot, compactCurrent, compactWeekend, compactStorm };
 module.exports = handler;

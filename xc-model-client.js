@@ -7,6 +7,10 @@
   async function state(stateKey) {
     const key = String(stateKey || '').toLowerCase();
     if (!valid.has(key)) throw new Error(`invalid XC model state: ${key}`);
+    if (stamps.has(key) && !isFresh(stamps.get(key))) {
+      stamps.delete(key);
+      promises.delete(key);
+    }
     if (!promises.has(key)) {
       promises.set(key, fetch(`/api/xc-model?state=${encodeURIComponent(key)}`, { headers:{ accept:'application/json' } })
         .then(async response => {

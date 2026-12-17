@@ -64,7 +64,19 @@ function startSkiAtlas(trails) {
   const pair=byId('compare'),bookmark=byId('pair-link');
   const selects=[byId('pair-0'),byId('pair-1')];
   const shortcuts=document.querySelectorAll('[data-pair-jump]');
-  const defaults=pair.dataset.default.split(',');
+  const hint=byId('pair-hint');
+  const picker=mountSkiPicker(trails,code,{ui,link,amenities,pair:compareHere,pick:t=>{
+    const mi=code==='MI';
+    if(mi)window.XC_SELECT_TRAIL(t.id,{fromMarker:false});
+    else region(t.area,t.id);
+    const target=byId(mi?'map':'state-xc-map');
+    const field=byId(mi?'xc-trail':'atlas-trail');
+    field.focus({preventScroll:true});
+    (target.offsetHeight?target:field).scrollIntoView({block:'center'});
+  }});
+  function backup(t){
+    return XC_LOCAL.nearby(trails,t,code==='MW'?'MW':t.code,30).find(r=>key(t)!==key(r.t))?.t;
+  }
   function savedPair(){
     const ids=location.hash.slice(1).split(',');
     return ids.length===2&&ids[0]!==ids[1]&&ids.every(id=>catalog.has(id))?ids:null;
@@ -74,31 +86,52 @@ function startSkiAtlas(trails) {
   let selected=null;
   function offer(t) {
     selected=t;
+    picker.selected(t);
     if(!vs)return;
     vs.hidden=!t;
   }
   if(vs)window.addEventListener('atlas-selection',e=>offer(catalog.get(code+'-'+e.detail)));
   for(const [i,select] of selects.entries()){
-    for (const [k,name] of Object.entries(names)){
+    select.append(new Option(i?'Choose a backup':'Choose a trail',''));
+    for (const [k,name] of Object.entries(names).sort(([a],[b])=>Number(b===code)-Number(a===code))){
       const group=document.createElement('optgroup');
       group.label=name[0].toUpperCase()+name.slice(1);
       for(const t of trails.filter(t=>t.code===k))group.append(new Option(t.name+' · '+t.town,key(t)));
       select.append(group);
     }
-    select.value=(initial||defaults)[i];
-    select.addEventListener('change',()=>showPair(true));
+    select.value=initial?.[i]||'';
+    select.addEventListener('change',()=>{
+      if(!i){
+        const t=catalog.get(select.value);
+        const next=t&&backup(t);
+        selects[1].value=next?key(next):'';
+      }
+      showPair(true);
+    });
   }
   function showPair(changeURL=false){
     const ids=selects.map(s=>s.value);
     selects.forEach((s,i)=>{
-      for(const opt of s.options) opt.disabled=opt.value===ids[1-i];
+      for(const opt of s.options) opt.disabled=!!opt.value&&opt.value===ids[1-i];
       const t=catalog.get(ids[i]),read=s.closest('label').nextElementSibling;
+      if(!t){read.replaceChildren();return}
       const weather=ui('div','','atlas-note');
       read.replaceChildren(ui('strong',t.town+', '+t.code),ui('p',amenities(t)||'Check trail facilities'),
-        link(t.name+' →',t.path),weather,link(t.label+' →',t.url,'ski-source-link'));
+        link(t.name+' →',t.path),weather,link(t.label+' →',t.url,'ski-source-link'),picker.drive(t));
+      const measured=ui('small','','ski-pair-reading');
+      weather.before(measured);
+      XC_LOCAL.load([t.code]).then(data=>{
+        const {obs}=XC_LOCAL.evidence(t,data);
+        measured.textContent=XC_LOCAL.observation(obs)+(obs?' · Daily snow '+XC_LOCAL.inches(obs.snow)+' · Ground '+XC_LOCAL.inches(obs.depth):'');
+      });
       snow(t,weather,true);
     });
-    const hash='#'+ids.join(',');
+    const complete=ids.every(Boolean);
+    copy.hidden=!complete||!navigator.clipboard?.writeText;
+    bookmark.hidden=!complete||!copy.hidden;
+    hint.textContent=complete?XC_LOCAL.milesText(XC_LOCAL.miles(...ids.map(id=>catalog.get(id))))+' apart in a straight line. Check the drive.':
+      ids[0]?'No automatic backup selected. Choose one if you like.':'';
+    const hash=complete?'#'+ids.join(','):'#compare';
     bookmark.href=hash;
     if(changeURL)history.replaceState(null,'',hash);
   }
@@ -111,12 +144,14 @@ function startSkiAtlas(trails) {
   }
   window.addEventListener('hashchange',revisit);
   // Move focus as well as the viewport. Only the bookmark is a navigation link.
-  function compareHere(trail){
+  function compareHere(trail,other){
     const ids=selects.map(s=>s.value);
     if(trail){
       const id=key(trail);
       selects[0].value=id;
-      selects[1].value=ids.find(value=>value!==id);
+      const manual=savedPair();
+      const next=other||backup(trail);
+      selects[1].value=other?key(other):manual?.find(v=>v!==id)||(next?key(next):'');
     }
     showPair();
     if(location.hash!==bookmark.hash)history.pushState(history.state,'',bookmark.hash);
@@ -148,6 +183,10 @@ function startSkiAtlas(trails) {
   shortcuts.forEach(button=>{button.hidden=false});
   showPair();
   if(initial)requestAnimationFrame(revisit);
+  else XC_MODEL.state(names[code]||'michigan').then(p=>{
+    if(!selects.some(s=>s.value)&&!XC_MODEL.isFresh(p))hint.textContent=XC_MODEL.stamp(p)+' · Check the local report.';
+  }).catch(()=>{});
+  if(code==='MI'&&byId('xc-trail').value)offer(catalog.get('MI-'+byId('xc-trail').value));
 
   // Retain Leaflet's accessible zoom names and draw its symbols without relying on a glyph font.
   for (const z of document.querySelectorAll('.leaflet-control-zoom a')) {
@@ -200,7 +239,7 @@ function startSkiAtlas(trails) {
     }
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===(code==='MN'?id:area.value))));
     pins?.highlight(id,fromMap);
-    snow(t,byId('atlas-snow'),false);
+    byId('atlas-snow').hidden=true;
   }
   function region(value,id,fromMap=false){
     area.value=value;

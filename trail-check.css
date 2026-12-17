@@ -35,6 +35,9 @@
   font-size:15px;
   font-weight:730;
 }
+.xc-check .xc-drive{background:#e6f3ef;color:#0c443f;justify-content:center}
+.xc-check .xc-drive:hover{background:#cde6df}
+.xc-check small{display:block;font-size:13px;margin:4px 0}
 .xc-report:hover {background:#083c36}
 .xc-routes {display:flex;flex-wrap:wrap;column-gap:20px;align-items:center;grid-column:1/-1}
 .xc-check .xc-routes {border-top:1px solid #d5e5e3;padding-top:3px}

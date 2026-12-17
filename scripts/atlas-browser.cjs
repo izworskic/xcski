@@ -35,6 +35,13 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
         if(fail&&state==='minnesota')return route.abort();
         return route.fulfill({json:payload(state,stale)});
       }
+      if(u.pathname==='/api/xc-snow'){
+        assert.equal(u.search,'?state='+state);
+        if(fail)return route.abort();
+        const locations={MI:[[44.66,-84.71],[46.45,-90.17]],WI:[[44.96,-89.63]],MN:[[44.98,-93.27]]};
+        return route.fulfill({json:{state,dates:[new Intl.DateTimeFormat('sv-SE',{timeZone:state==='MI'?'America/Detroit':'America/Chicago'}).format(new Date())],
+          rows:locations[state].map(([lat,lon])=>({name:'Fixture station',lat,lon,days:[[9,2.5]]}))}});
+      }
       if(u.pathname==='/api/xc-live')return route.fulfill({json:{providers:[],records:[]}});
       if(fail&&u.pathname.startsWith('/print-'))return route.abort();
       if(local&&req.isNavigationRequest()){
@@ -81,6 +88,53 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
       return r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target,v.nodes[0].failureSummary]);
     });
     assert.deepEqual(findings,[],tag+' accessibility '+JSON.stringify(findings).slice(0,760));
+    assert.equal(await loc('#pair-0').inputValue(),'');
+    assert.equal(await loc('#pair-1').inputValue(),'');
+    const town={mi:'Grayling',wi:'Wausau',mn:'Minneapolis',mw:'Ironwood'}[tag];
+    await loc('#ski-start').fill(town);
+    await loc('#ski-start').press('Enter');
+    await loc('.ski-choice').first().waitFor();
+    assert.match(await loc('.ski-choice').first().innerText(),/Fixture station/);
+    assert.deepEqual(await loc('.ski-choice').first().locator('.ski-snow b').allTextContents(),['2.5 in','9.0 in']);
+    assert((await loc('.ski-choice').count())<=4);
+    if(tag==='mw')assert.match(await loc('#ski-list').innerText(),/WI/i);
+    assert.equal(await loc('#ski-title').evaluate(e=>e===document.activeElement),true);
+    const href=new URL(await loc('.ski-choice .ski-drive').first().getAttribute('href'));
+    assert.equal(href.hostname,'www.google.com');
+    assert.equal(href.searchParams.get('origin'),null);
+    assert(!page.url().includes(town));
+    const extra=await page.evaluate(async()=> (await axe.run(document.getElementById('local-ski'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes[0].target,v.nodes[0].failureSummary]));
+    assert.deepEqual(extra,[],tag+' picker '+JSON.stringify(extra).slice(0,620));
+    for(const width of [360,390,768,1440]){
+      await page.setViewportSize({width,height:width<600?844:1000});
+      await loc('#ski-content').evaluate(el=>el.scrollIntoView({block:'start'}));
+      await page.waitForTimeout(100);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+      assert(await loc('.ski-choice a,.ski-choice button').evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44)));
+      await shot(tag+'-local-'+width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await loc('#ski-radius').selectOption('15');
+    await loc('.ski-choice').first().waitFor();
+    assert(!/\b(?:[2-9]\d|1[6-9]) MI ·/.test(await loc('#ski-list').innerText()));
+    if(tag!=='mw'){
+      const first=new URL(await loc('.ski-choice').first().locator('a[href^="/"]').getAttribute('href'),baseURL).pathname.split('/').at(-2);
+      await loc('.ski-choice').first().getByRole('button',{name:'Show on map'}).click();
+      assert.equal(await loc(tag==='mi'?'#xc-trail':'#atlas-trail').inputValue(),first);
+    }
+    await loc('#ski-close').click();
+    if(tag==='mi'){
+      await loc('#ski-start').fill('Bay City');
+      await loc('.ski-submit').click();
+      assert.match(await loc('#ski-progress').textContent(),/No matching trails/);
+      await loc('#ski-radius').selectOption('50');
+      await loc('.ski-choice').first().waitFor();
+      assert.equal(await loc('.ski-choice').count(),2);
+      assert.match(await loc('#ski-list').textContent(),/Midland City Forest/);
+      assert.match(await loc('#ski-list').textContent(),/Pine Haven/);
+      assert.equal(await loc('#ski-list .ski-drive').count(),2);
+      await loc('#ski-close').click();
+    }
     if(tag==='mw'){
       const value=loc('[data-state-pulse="michigan"] b');
       for(const [i,num] of [[0,'1.5'],[1,'7.5'],[2,'2.5'],[0,'1.5']]){
@@ -110,6 +164,17 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
       assert.equal(await loc('#atlas-trail').inputValue(),other);
       await loc('#atlas-extent').click();
       assert.equal(await loc('#atlas-trail option').count(),pins);
+    }
+    if(tag==='mi'){
+      await ctx.grantPermissions(['geolocation'],{origin});
+      await ctx.setGeolocation({latitude:43.59,longitude:-83.89});
+      await loc('#ski-gps').click();
+      await loc('.ski-choice').first().waitFor();
+      assert.match(await loc('#ski-title').textContent(),/your location/);
+      assert.match(await loc('#ski-list').textContent(),/Midland City Forest/);
+      assert(!page.url().includes('43.59'));
+      await loc('#ski-close').click();
+      await ctx.clearPermissions();
     }
     await loc('#atlas-search').click();
     const input=loc('#xc-find input');
@@ -165,6 +230,12 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     }
     if(tag==='mw')assert.equal(await loc('[data-state-pulse] b').count(),0);
     await shot(tag+'-failure');
+    await loc('#ski-start').fill({mi:'Grayling',wi:'Wausau',mn:'Duluth',mw:'Ironwood'}[tag]);
+    await loc('.ski-submit').click();
+    await loc('.ski-choice').first().waitFor();
+    assert.equal(await loc('#ski-list .ski-snow').count(),0);
+    assert.match(await loc('#ski-progress').textContent(),/Snow unavailable/);
+    assert(await loc('.ski-drive').first().isVisible());
   }
   // If tiles fail late, the warning above the focused native selector must not shift it.
   await page.setViewportSize({width:768,height:960});
@@ -207,5 +278,23 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   }
   await plain.close();
-  return {screens:runs,success:true,source:'synthetic comparison values',tiles:local?'offline':'real'};
+  // Keep external station coverage separate from deterministic fixtures. A
+  // regional outage must not prevent shipping working directory links.
+  const stations={};
+  const {station,state:statesByCode}=require('../xc-local.js');
+  const catalog=require('../api/_xc-registry.cjs').states;
+  if(!local)for(const state of ['MI','WI','MN']){
+    const res={setHeader(){},status(n){this.code=n;return this},json(body){
+      const observations=catalog[statesByCode[state]].trails.map(t=>station({...t,code:state},body));
+      stations[state]={status:this.code,dates:body.dates,count:body.rows?.length,
+        totalTrails:observations.length,
+        withBoth:observations.filter(r=>r?.depthRef&&r.snowRef).length,
+        withGround:observations.filter(r=>r?.depthRef).length,
+        withSnowfall:observations.filter(r=>r?.snowRef).length,
+        ground:body.rows?.filter(r=>r.days.some(d=>d[0]!==null)).length,
+        snowfall:body.rows?.filter(r=>r.days.some(d=>d[1]!==null)).length};
+    }};
+    await require('../api/xc-snow.js')({method:'GET',query:{state}},res);
+  }
+  return {stations,screens:runs,success:true,source:'synthetic comparison values',tiles:local?'offline':'real'};
 };
