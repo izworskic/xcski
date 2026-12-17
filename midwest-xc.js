@@ -80,7 +80,7 @@
     const stormWindows = rows.filter(r => r.storm?.signal === 'storm-window').length;
     const snowEvents = rows.filter(r => r.storm?.signal === 'snow-event').length;
     const official = result.rows.filter(r => r.live?.decisionEligible).length;
-    const weekends = rows.filter(r => r.weekend?.available);
+    const weekends = rows.filter(r => r.weekend?.available && r.weekend.saturday && r.weekend.sunday);
     const sat = average(weekends.map(r => r.weekend.saturday.snowScore));
     const sun = average(weekends.map(r => r.weekend.sunday.snowScore));
     const weekendDirection = sat == null || sun == null ? 'Weekend forecast incomplete' : Math.abs(sat-sun) <= 1 ? 'Weekend: Saturday ≈ Sunday' : sat > sun ? 'Weekend: Saturday trends stronger' : 'Weekend: Sunday trends stronger';
@@ -90,19 +90,43 @@
     return { freshSnow, stormWindows, snowEvents, official, weekendDirection, improving, declining };
   }
 
-  function renderStateCards(results, offseason) {
-    for (const result of results) {
-      const pulse = pulseFor(result);
-      const el = document.querySelector(`[data-state-pulse="${result.state.slug}"]`);
-      if (!el) continue;
-      if (offseason && !pulse.freshSnow && !pulse.stormWindows && !pulse.snowEvents) {
-        el.innerHTML = '<strong>Preseason</strong><span>Use the destination shortcuts now; live winter signals wake up when meaningful snow returns.</span>';
-        continue;
+  function renderStateCards(results) {
+    const buttons = [...document.querySelectorAll('[data-period]')];
+    const titles = ['Modeled snowfall in the last 24 hours', 'Modeled natural snow depth', 'Forecast snowfall for Saturday and Sunday'];
+    const valid = x => Number.isFinite(x) && x >= 0;
+    function paint(index) {
+      buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(index===i)));
+      document.getElementById('atlas-period').textContent=titles[index]+' · Median across available trailheads';
+      for(const result of results){
+        const el=document.querySelector('[data-state-pulse="'+result.state.slug+'"]');
+        const time=XC_MODEL.stamp(result.snapshot);
+        if(!XC_MODEL.isFresh(result.snapshot)){
+          el.textContent=time+' · Check local reports';
+          continue;
+        }
+        const source=result.rows.filter(eligible);
+        const nums=source.map(row=>{
+          if(index===0)return row.snow24;
+          if(index===1)return row.depth;
+          const w=row.weekend;
+          const a=w?.saturday?.dailySnow,b=w?.sunday?.dailySnow;
+          return w?.available && valid(a) && valid(b) ? a+b : null;
+        }).filter(valid).sort((a,b)=>a-b);
+        const mid=Math.floor(nums.length/2);
+        const median=nums.length%2 ? nums[mid] : (nums[mid]+nums[mid-1])/2;
+        const count=result.state.trails.length;
+        const main=document.createElement('b');
+        main.textContent=nums.length ? median.toFixed(1)+' in' : 'No reading';
+        const coverage=document.createElement('span');
+        coverage.textContent=nums.length+' of '+count+' trailheads';
+        const stamp=document.createElement('small');
+        stamp.textContent=time;
+        el.replaceChildren(main,coverage,stamp);
       }
-      const snow = pulse.freshSnow ? `${pulse.freshSnow} system${pulse.freshSnow===1?'':'s'} with ≥0.5&quot; modeled 24h snow` : 'No broad fresh-snow signal';
-      const storm = pulse.stormWindows ? `${pulse.stormWindows} potential ski window${pulse.stormWindows===1?'':'s'}` : pulse.snowEvents ? `${pulse.snowEvents} modeled snow event${pulse.snowEvents===1?'':'s'} still developing` : 'No meaningful storm window';
-      el.innerHTML = `<strong>Current statewide pulse</strong><span>${snow} · ${storm}</span><span>${esc(pulse.weekendDirection)}${pulse.official ? ` · ${pulse.official} fresh official update${pulse.official===1?'':'s'}` : ''}</span>`;
     }
+    buttons.forEach((b,i)=>b.addEventListener('click',()=>paint(i)));
+    document.querySelector('.atlas-chips').hidden=false;
+    paint(0);
   }
 
   function radarRow(result, offseason) {
@@ -125,25 +149,27 @@
     try {
       if (status) status.textContent = `Updating ${ctx.totalTrails} systems…`;
       const settled = await Promise.allSettled(ctx.states.map(loadState));
-      const results = settled.filter(result => result.status === 'fulfilled').map(result => result.value);
-      const failedStates = settled.map((result,index) => result.status === 'rejected' ? ctx.states[index].name : null).filter(Boolean);
+      const received = settled.filter(result => result.status === 'fulfilled').map(result => result.value);
+      const results = received.filter(r=>XC_MODEL.isFresh(r.snapshot)&&r.rows.some(eligible));
+      const failedStates = ctx.states.filter(s=>!results.some(r=>r.state.slug===s.slug)).map(s=>s.name);
+      if(received.length)renderStateCards(received);
       const rows = results.flatMap(result => result.rows);
       if (!rows.length) throw new Error('no state weather returned');
 
       const month = Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'numeric'}).format(new Date()));
       const offseason = month >= 5 && month <= 10;
-      renderStateCards(results, offseason);
+
       renderRadar(results, offseason, failedStates);
 
       const liveCount = rows.filter(r => r.live?.decisionEligible).length;
       const pending = results.reduce((sum,r) => sum + (r.liveLayer.payload.providers || []).filter(p=>p.status==='permission-pending').length, 0);
       if (freshness) freshness.textContent = `State-level radar from ${rows.length}/${ctx.totalTrails} systems · same-local-hour change · weekend direction · storm-window signals · ${liveCount} fresh official provider update${liveCount===1?'':'s'} · ${pending} provider permission${pending===1?'':'s'} pending${failedStates.length ? ` · partial: ${failedStates.join(', ')} unavailable` : ''}.`;
       if (freshness) freshness.textContent = XC_MODEL.timestamps() + " · " + freshness.textContent;
-      if (status) status.textContent = failedStates.length ? 'State radar · partial' : offseason ? 'Preseason routing mode' : 'State radar live';
+      if (status) status.textContent = failedStates.length ? 'Some states missing' : offseason ? 'Preseason routing mode' : 'Model available';
     } catch (error) {
       console.warn('Midwest XC gateway radar unavailable:', error);
-      if (status) status.textContent = 'State radar unavailable';
-      if (radar) radar.innerHTML = '<div class="midwest-empty"><strong>The cross-state radar could not load.</strong><p>The Michigan, Wisconsin and Minnesota state gateways above remain the primary way into the network. No stale modeled values are substituted here.</p></div>';
+      if (status) status.textContent = 'Model unavailable';
+      if (radar) radar.innerHTML = '<div class="midwest-empty"><strong>Check a local report before you drive.</strong><p>Choose a state above for trails and local sources. Current model comparisons are unavailable.</p></div>';
     }
   }
 

@@ -30,6 +30,11 @@
 
   // Never substitute page-load time for the generation time of a cached snapshot.
   const stamps = new Map();
+  function isFresh(payload, now=Date.now()){
+    const when=typeof payload?.generatedAt==='string'? Date.parse(payload.generatedAt):NaN;
+    const limit=payload?.cache?.freshSeconds;
+    return Number.isFinite(when)&&when<=now&&Number.isFinite(limit)&&limit>0&&now-when<=limit*1000;
+  }
   function stamp(payload, now = Date.now()) {
     const time = typeof payload?.generatedAt === 'string' ? Date.parse(payload.generatedAt) : NaN;
     const ttl = payload?.cache?.freshSeconds;
@@ -45,5 +50,5 @@
   function timestamps() {
     return [...stamps.keys()].sort().map(key => key[0].toUpperCase() + key.slice(1) + ' ' + stamp(stamps.get(key))).join(' / ');
   }
-  window.XC_MODEL = { state, byId, stamp, timestamps };
+  window.XC_MODEL = { state, byId, stamp, timestamps, isFresh };
 })();

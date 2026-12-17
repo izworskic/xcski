@@ -7,6 +7,7 @@ const json = path => JSON.parse(read(path));
 const pages = json('dist/search-discovery.json').urls.map(u => new URL(u).pathname);
 const origin = 'https://xcski.chrisizworski.com';
 const person = 'https://chrisizworski.com/#person';
+import {buildHubs} from './nordic-hubs.mjs';
 const date = '2026-12-16';
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const graphPattern = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
@@ -71,7 +72,7 @@ const notes = {
   '/wisconsin/trails/lapham/': ['Lapham Peak ski information','Follow the DNR’s trail conditions link for the latest report. The lighted section extends beyond the snowmaking loop.'],
   '/wisconsin/trails/birkie/': ['Birkie trail conditions','Look for your starting trailhead and the section you plan to ski in the latest grooming report.']
 };
-function check(t) {
+function details(t) {
   const source = t.code === 'MI' ? sources[t.id] : null;
   const [action,hint,direct] = notes[t.path] || [];
   let url = direct || t.sourceUrl || source.url || source.officialUrl;
@@ -84,6 +85,10 @@ function check(t) {
     t.lit ? 'Confirm when the lights are on and which sections were groomed before planning an evening ski.' :
     t.skate ? 'Look for the last grooming date and check both the skate lane and the classic tracks.' :
     'Look for a dated trail update and confirm whether tracks are set on the loop you want.');
+  return {url,label,tip,hint};
+}
+function check(t) {
+  const {url,label,tip,hint} = details(t);
   const local = t.code === 'MI' ? `<a href="/#t-${t.id}">Show on map</a>` : '';
   return `<section class="xc-check" data-no-ads aria-label="Local trail check">
     <div><h2>${hint ? 'Before you ski' : 'Check access and trail conditions'}</h2><p>${esc(tip)}</p></div>
@@ -138,7 +143,7 @@ function metadata(html,path,title,description) {
   const nodes = schema['@graph'] || [schema];
   const page = nodes.find(node => ['CollectionPage','WebPage'].includes(node['@type']));
   assert.equal(page.url,origin+path);
-  Object.assign(page,{name:title,description,dateModified:date,author:{'@id':person},publisher:{'@id':person}});
+  Object.assign(page,{name:title,description,dateModified:hubs[path]?'2026-12-17':date,author:{'@id':person},publisher:{'@id':person}});
   if (!nodes.some(n => n['@id']===person)) nodes.push({'@type':'Person','@id':person,name:'Chris Izworski',url:'https://chrisizworski.com/'});
   const data = schema['@graph'] ? schema : {'@context':'https://schema.org','@graph':nodes};
   if (!schema['@graph']) delete page['@context'];
@@ -157,6 +162,7 @@ function metadata(html,path,title,description) {
   return html.replace('</head>','<link rel="stylesheet" href="/trail-check.css"></head>');
 }
 
+const renderHub = buildHubs({states, trails:[...trails.values()], details, esc, prefix});
 const titles = new Set();
 for (const path of pages) {
   const code = path.startsWith('/wisconsin/') ? 'WI' : path.startsWith('/minnesota/') ? 'MN' : path.startsWith('/midwest/') ? '' : 'MI';
@@ -172,17 +178,9 @@ for (const path of pages) {
       .replace('>Groomed</span>','>Groomed routes</span>');
     assert(html.includes('class="xc-report '),path);
   } else if (hubs[path]) {
-    if (code === 'MI') {
-      html = html.replace('<section class="ski-board-shell"',`<div class="xc-chooser-mi">${finder(code)}</div><section class="ski-board-shell"`)
-        .replace('Statewide Michigan XC guide and curated trail shortlist ↗</a>', 'Michigan guide</a><a href="#xc-find" hidden>Find a trail or town</a>')
-        .replace(/<button class="map-btn" data-id="([a-z0-9-]+)"/g, (start,id) =>
-          `<a href="/trails/${id}/" class="xc-profile">Trail details</a>`+start);
-    } else {
-      html = html.replace(/(<section class="(?:midwest|state)-hero">[\s\S]*?<\/section>)/,m=>m+finder(code))
-        .replace('Start with the trip you are actually planning','Michigan · Wisconsin · Minnesota')
-        .replace(/<p>This page is a doorway[^<]*<\/p>/,'<p>Search 172 cross-country ski areas for a local report, or compare the weekend snow forecast across all three states.</p>')
-        .replace(/(Minnesota|Wisconsin) XC intelligence/g,'$1 trail guide');
-    }
+    html = renderHub(html,code || 'MW',finder(code));
+    if (code === 'MI') html = html.replace(/<button class="map-btn" data-id="([a-z0-9-]+)"/g, (start,id) =>
+      `<a href="/trails/${id}/" class="xc-profile">Trail details</a>`+start);
     assert(html.includes('id="xc-find"'),path);
   } else if (!/\/(storm-watch|weekend)\/$/.test(path)) {
     const items = graph(html)['@graph'][0].mainEntity.itemListElement;
@@ -206,6 +204,8 @@ for (const path of pages) {
 }
 for (const xml of ['sitemap.xml','forecast-sitemap.xml','midwest/sitemap.xml',...['minnesota','wisconsin'].flatMap(s=>[s+'/sitemap.xml',s+'/intent-sitemap.xml'])]) {
   const path = 'dist/'+xml;
-  writeFileSync(path,read(path).replace(/<lastmod>[^<]+<\/lastmod>/g,'<lastmod>'+date+'</lastmod>'));
+  const dated=read(path).replace(/<lastmod>[^<]+<\/lastmod>/g,'<lastmod>'+date+'</lastmod>');
+  writeFileSync(path,dated.replace(/<loc>([^<]+)<\/loc>(\s*)<lastmod>[^<]+<\/lastmod>/g,(tag,link,gap)=>
+    hubs[new URL(link).pathname] ? '<loc>'+link+'</loc>'+gap+'<lastmod>2026-12-17</lastmod>' : tag));
 }
 console.log('Built '+titles.size+' distinct ski search pages and '+trails.size+' trail checks.');
