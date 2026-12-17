@@ -260,5 +260,5 @@ body[data-atlas] :is(#atlas-vs,#atlas-near){color:var(--pine);display:inline-fle
     .ski-board-state,.ski-board-freshness,.ski-board-filter-label,.midwest-radar-panel,
     .atlas-map-caption,.xc-evidence-grid,.atlas-reading,.xc-map-column .legend){display:none}
   body[data-atlas] .atlas-explore{display:block}
-  body[data-atlas] .atlas-all{display:inline-flex}
+  body[data-atlas] .atlas-all{display:inline-flex;margin-left:0}
 }

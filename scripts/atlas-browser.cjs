@@ -158,6 +158,8 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     assert.equal(await p.locator('.atlas-line nav a').count(),4);
     assert.equal(await p.locator(tag==='mw'?'.atlas-destination':tag==='mi'?'.xc-profile':'.state-trail-card').count(),n||3);
     assert(!await p.locator('#atlas-search').isVisible());
+    const links=await p.locator('.atlas-tools a:visible').evaluateAll(nodes=>nodes.map(a=>a.getBoundingClientRect().toJSON()));
+    assert(links.length>=2 && links.slice(1).every((next,i)=>next.left-links[i].right>=8),tag+' static navigation spacing');
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   }
   await plain.close();
