@@ -93,6 +93,20 @@ gate('Snow and trip timing can change the order',10,()=>{
   assert.equal(p.total,100);
   const weekend={available:true,saturday:{snowScore:10},sunday:{snowScore:100}};
   assert(X.value({distance:0,weekend},50,'sunday').total>X.value({distance:0,weekend},50,'saturday').total);
+  const grayling=X.nearby(trails,{lat:44.66,lon:-84.71},'MI',50);
+  const date=daysAt(new Date(),'MI')[1];
+  const dry={MI:{models:new Map(grayling.map(({t})=>[t.id,{current:{depth:0,snow24:0}}])),
+    readings:{state:'MI',dates:[date],rows:[{lat:44.66,lon:-84.71,days:[[0,0]]}]}}};
+  const low=X.rank(grayling,dry,50,'today').ranked;
+  assert.equal(low[0].t.id,'forbush');
+  assert.equal(low[0].points.fallback,12);
+  assert.match(X.advice(low[0]),/whether.*snowmaking/);
+  assert.match(X.advice(low.find(r=>r.t.id==='hanson')),/packed base/);
+  for(const [station,modeled] of [[null,0],[0,null],[2,0],[0,2],[6,5]]){
+    const opt=X.value({t:low[0].t,distance:0,obs:{depth:station},model:{depth:modeled}},50,'today');
+    assert.equal(opt.fallback,0);
+  }
+  assert.equal(X.rank(grayling,{},50,'today').ranked[0].t.id,'hanson');
   assert.match(X.advice({t,model}),/tracks/);
   assert.match(X.advice({t,model:{freezeThaw:true}}),/thaw/);
   assert.match(X.advice({t:{snowmaking:true},model:{depth:0}}),/snowmaking/);
