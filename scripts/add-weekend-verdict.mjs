@@ -201,7 +201,7 @@ function patchMap(html) {
     const med = depths.length % 2 ? depths[mid] : (depths[mid-1]+depths[mid])/2;
     const [cls] = read(med, 0, 32, offMonth);
     const st = document.getElementById("status-text");
-    st.textContent = cls === "off" ? "Off season" : "Modeled median snow depth: " + med.toFixed(1) + " in · " + depths.length + " trailheads · " + XC_MODEL.stamp(payload) + " · Open-Meteo";
+    st.textContent = cls === "off" ? "Off season" : "Modeled median snow depth: " + med.toFixed(1) + " in · " + depths.length + " of " + TRAILS.length + " trailheads · " + XC_MODEL.stamp(payload) + " · Open-Meteo";
     const dotColors =`,'map time');
   html = html.replace('})();\n\nwindow.XC_TRAILS', '});\n\nwindow.XC_TRAILS');
   if (!html.includes('});\n\nwindow.XC_TRAILS')) throw new Error('Map listener end missing');
