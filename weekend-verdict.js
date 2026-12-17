@@ -340,6 +340,19 @@
     }
     renderAll();
 
+    // A profile links to its real card without JS. With the map loaded,
+    // resolve only a catalog ID and reuse the same evidence reset as a tap.
+    function selectFromProfile() {
+      const match = /^#t-([a-z0-9-]+)$/.exec(win.location.hash);
+      if (!map || !match || !selectTrail(match[1], { fromMarker:false })) return;
+      const target = $("map");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"center", behavior:"instant"});
+    }
+    if (doc.readyState === "complete") selectFromProfile();
+    else win.addEventListener("load",selectFromProfile,{once:true});
+    win.addEventListener("hashchange",selectFromProfile);
+
     if (win.XC_MODEL && typeof win.XC_MODEL.state === "function") {
       win.XC_MODEL.state("michigan").then(function (payload) {
         modelPayload = payload;

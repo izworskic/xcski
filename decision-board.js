@@ -122,7 +122,7 @@
           </div>
 
           <div class="ski-pick-metrics">
-            <span><b>${row.depth.toFixed(1)}"</b><small>modeled base</small></span>
+            <span><b>${row.depth.toFixed(1)}"</b><small>modeled depth</small></span>
             <span><b>${row.snow24.toFixed(1)}"</b><small>24h snow</small></span>
             <span><b>${row.snow72.toFixed(1)}"</b><small>72h snow</small></span>
             <span><b>${Math.round(row.temp)}°</b><small>now</small></span>
@@ -243,10 +243,10 @@
       }).filter(Boolean);
       if (!rows.length) throw new Error("no trail weather returned");
 
-      const updated = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", hour: "numeric", minute: "2-digit" }).format(now);
+      const updated = XC_MODEL.stamp(modelPayload);
       const liveSources = rows.filter(r => r.source?.kind === "live-grooming-platform").length;
       const freshness = document.getElementById("ski-board-freshness");
-      if (freshness) freshness.textContent = `Weather updated ${updated} ET · Open-Meteo 8-day forecast · day-over-day compares the same local hour · ${rows.length}/${TRAILS.length} trail status sources audited · ${liveSources} live-platform handoff${liveSources === 1 ? "" : "s"}`;
+      if (freshness) freshness.textContent = `${updated} · Open-Meteo 8-day forecast · day-over-day compares the same local hour · ${rows.length}/${TRAILS.length} trail status sources audited · ${liveSources} live-platform handoff${liveSources === 1 ? "" : "s"}`;
 
       forecastOutlook(rows);
       wireInteractions(rows);

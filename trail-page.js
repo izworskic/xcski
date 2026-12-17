@@ -35,9 +35,7 @@
 
       const month = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", month: "numeric" }).format(new Date()));
       const offSeason = month >= 5 && month <= 10;
-      const updated = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Detroit", hour: "numeric", minute: "2-digit"
-      }).format(new Date());
+      const updated = XC_MODEL.stamp(modelPayload);
 
       if (offSeason && row.snowTomorrow < 0.5) {
         root.innerHTML = `
@@ -45,12 +43,13 @@
             <span class="trail-score-label">Preseason mode</span>
             <strong>Winter surface ranking is paused.</strong>
             <p>The engine still checks this trailhead, but no meaningful near-term snow signal is showing. Winter scoring and time-of-day guidance return with the snow season.</p>
-            <small>Weather checked ${updated} ET · Open-Meteo · source confidence ${confidence.label}</small>
+            <small>${updated} · Open-Meteo · source confidence ${confidence.label}</small>
           </div>`;
         return;
       }
 
       root.innerHTML = `
+        <p class="xc-stamp">${updated} · Open-Meteo</p>
         <div class="trail-live-head">
           <div>
             <span class="trail-score-label">Modeled natural-snow score</span>
@@ -66,7 +65,7 @@
         </div>
 
         <div class="trail-live-metrics">
-          <span><b>${row.depth.toFixed(1)}"</b><small>modeled base</small></span>
+          <span><b>${row.depth.toFixed(1)}"</b><small>modeled depth</small></span>
           <span><b>${row.snow24.toFixed(1)}"</b><small>24h snow</small></span>
           <span><b>${row.snow72.toFixed(1)}"</b><small>72h snow</small></span>
           <span><b>${Math.round(row.temp)}°F</b><small>now</small></span>
@@ -74,13 +73,13 @@
           <span><b>${row.rain24.toFixed(2)}"</b><small>24h rain</small></span>
           <span><b>${row.snowTomorrow.toFixed(1)}"</b><small>tomorrow snow</small></span>
         </div>
-        <p class="trail-live-source">Updated ${updated} ET · Open-Meteo. Surface and time-window guidance are modeled. Grooming, opening, safety, and access still require the source panel on this page.</p>`;
+        <p class="trail-live-source">The model estimates natural snow. Check grooming and access with the local source.</p>`;
     } catch (error) {
       console.warn("Trail XC intelligence unavailable:", error);
       root.innerHTML = `
         <div class="trail-live-state">
-          <span class="trail-score-label">Live intelligence unavailable</span>
-          <strong>Use the operator report below.</strong>
+          <span class="trail-score-label">Snow forecast unavailable</span>
+          <strong>Check the local source above.</strong>
           <p>This page does not substitute stale values when the weather feed fails.</p>
         </div>`;
     }

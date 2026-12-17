@@ -62,6 +62,7 @@
       if(rows.length!==ctx.totalTrails) throw new Error(`expected ${ctx.totalTrails} rows, got ${rows.length}`);
       const selected=ctx.mode==='weekend'?weekendRows(rows):stormRows(rows);
       if(freshness) freshness.textContent=`Open-Meteo 8-day forecast · ${rows.length} systems · state-local timing · modeled forecast only, not grooming/open status.`;
+      if (freshness) freshness.textContent = XC_MODEL.timestamps() + " · " + freshness.textContent;
       if(status) status.textContent=ctx.mode==='weekend'?'Weekend outlook':'7-day storm watch';
       if(!selected.length){
         root.innerHTML=`<div class="forecast-empty"><strong>${ctx.mode==='weekend'?'Weekend forecast incomplete.':'No meaningful modeled storm window right now.'}</strong><p>${ctx.mode==='weekend'?'The full Saturday/Sunday pair is not available yet.':'No system currently meets the snow-event threshold. The engine does not invent a ski window.'}</p></div>`;
