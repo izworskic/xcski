@@ -170,6 +170,8 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
   await page.setViewportSize({width:768,height:960});
   let rejectTiles;
   const pendingTiles=new Promise(resolve=>{rejectTiles=resolve});
+  // A pending tile holds the load event. Never wait on that event or font readiness here.
+  const failSafe=setTimeout(rejectTiles,6000);
   await page.route('https://tile.openstreetmap.org/**',async r=>{
     await pendingTiles;
     return r.abort();
@@ -178,10 +180,14 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
   const choice=loc('#xc-trail');
   await choice.focus();
   await choice.evaluate(el=>el.scrollIntoView({block:'center'}));
-  await page.evaluate(()=>document.fonts.ready);
+  await page.waitForFunction(()=>document.activeElement===document.getElementById('xc-trail'));
   const top=()=>choice.evaluate(el=>el.getBoundingClientRect().top+window.scrollY);
   const beforeFailure=await top();
+  clearTimeout(failSafe);
+  const warning=loc('#xc-map-fallback');
+  const initialWarning=await warning.innerText();
   rejectTiles();
+  assert.doesNotMatch(initialWarning,/Map tiles could not be loaded/);
   await page.waitForFunction(()=>document.getElementById('xc-map-fallback').innerText.includes('Map tiles could not be loaded'));
   assert(Math.abs(await top()-beforeFailure)<2,'Michigan tablet selector moved on tile failure');
   assert(await choice.evaluate(el=>el===document.activeElement));
