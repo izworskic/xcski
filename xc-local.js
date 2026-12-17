@@ -44,17 +44,26 @@
       .map(t=>({t,distance:miles(t,origin)})).filter(r=>r.distance<=radius)
       .sort((a,b)=>a.distance-b.distance||key(a.t).localeCompare(key(b.t)));
   }
+  // Same thin-cover boundary as XC_INTEL.surfaceState. A trace means less
+  // than measurable depth. Missing or conflicting depths never activate this.
+  function thin(obs,model){
+    const low=n=>n==='T'||(valid(n)&&n<2);
+    return low(obs?.depth)&&low(model?.depth);
+  }
   function value({distance,t,obs,model,weekend,report},radius,period){
     const clamp=n=>Math.min(1,Math.max(0,n));
     const points=(n,cap,weight)=>valid(n)?weight*clamp(n/cap):0;
     const reach=40*clamp(1-distance/radius);
     // Observation and model get separate budgets. No substitution or double counting.
     const cover=points(obs?.depth,8,18)+points(model?.depth,8,12);
+    // Reserve part of the 30-point cover budget for a nearby snowmaking
+    // option only when both natural readings are below two inches.
+    const fallback=t?.snowmaking&&thin(obs,model)?12:0;
     const fresh=points(obs?.snow,3,6)+points(model?.snow24,3,4);
     const day=period==='today'?model:weekend?.available?weekend[period]:null;
     const timing=points(day?.snowScore,100,10);
     const access=report?.openState==='open'?10:report?.openState==='partial'?4:0;
-    return {reach,cover,fresh,timing,access,total:reach+cover+fresh+timing+access};
+    return {reach,cover,fallback,fresh,timing,access,total:reach+cover+fallback+fresh+timing+access};
   }
   function rank(candidates,data,radius,period){
     const ranked=[],held=[];
@@ -92,6 +101,12 @@
   }
   function advice({t,obs,model:m,report,weekend},period='today'){
     if(report?.openState==='closed')return 'The provider lists a closure. Check the latest notice for your loop.';
+    if(thin(obs,m)){
+      if(t.snowmaking)return 'Natural cover looks thin. Check whether the crew has opened a snowmaking loop before you drive.';
+      const snow=period!=='today'&&weekend?.available&&weekend[period]?.dailySnow;
+      if(snow>=1)return 'Thin cover now. If the forecast snow arrives, look for a grooming pass after it stops.';
+      return 'Both readings show thin natural cover. I’d wait for a report of a packed base before making the drive.';
+    }
     if(period!=='today'){
       const day=weekend?.available&&weekend[period];
       if(!day)return 'No forecast for that day yet. Check the report again before you pack.';
@@ -109,7 +124,7 @@
     if(m?.maxToday>35)return 'The afternoon could get sticky. Check for a morning grooming update.';
     return t.tip || 'Look for the last grooming pass on the loop you want to ski.';
   }
-  const api={parks,miles,key,state,inches,station,evidence,nearby,value,rank,directions,advice};
+  const api={parks,thin,miles,key,state,inches,station,evidence,nearby,value,rank,directions,advice};
   if(typeof module!=='undefined')module.exports=api;
   if(!root)return;
   const cache=new Map();

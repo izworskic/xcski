@@ -74,7 +74,7 @@ function mountSkiPicker(trails,code,{ui,link,amenities,pick,pair}){
     }
     wrap.append(ui('small',X.observation(obs)));
     if(m){
-      wrap.append(ui('p','Model · '+X.inches(m.depth)+' depth · '+X.inches(m.snow24)+' in 24h · '+X.inches(m.snow72)+' in 72h'+
+      wrap.append(ui('p','Model · Depth '+X.inches(m.depth)+' · 24h snow '+X.inches(m.snow24)+' · 72h snow '+X.inches(m.snow72)+
         (Number.isFinite(m.temp)?' · '+Math.round(m.temp)+'°F':'')));
       if(w?.available){
         const period=when==='today'?['saturday','sunday']:[when];
@@ -105,7 +105,8 @@ function mountSkiPicker(trails,code,{ui,link,amenities,pick,pair}){
   function card(r,index,data,when){
     const {t,points}=r;
     const el=ui('article','','ski-choice');
-    const label=ui('p',(index===0?'Check first':'Alternative '+index)+' · '+X.milesText(r.distance)+' · '+t.town+', '+t.code,'atlas-eyebrow');
+    const lead=points.fallback?'Check snowmaking':X.thin(r.obs,r.model)?'Thin cover':'Check first';
+    const label=ui('p',(index===0?lead:'Alternative '+index)+' · '+X.milesText(r.distance)+' · '+t.town+', '+t.code,'atlas-eyebrow');
     const flags=[amenities(t),t.pass].filter(Boolean).join(' · ');
     el.append(label,ui('h3',t.name));
     if(flags)el.append(ui('p',flags,'ski-flags'));
@@ -117,7 +118,7 @@ function mountSkiPicker(trails,code,{ui,link,amenities,pick,pair}){
     if(index>0&&t.path&&current[0].t.path)links.append(action('Compare with first',()=>pair(current[0].t,t)));
     const why=ui('details');
     why.append(ui('summary','Why this trail?'),ui('p',[
-      'Distance '+points.reach.toFixed(1)+'/40','cover '+points.cover.toFixed(1)+'/30',
+      'Distance '+points.reach.toFixed(1)+'/40','cover '+(points.cover+points.fallback).toFixed(1)+'/30'+(points.fallback?' (includes 12 for a snowmaking option)':''),
       'fresh snow '+points.fresh.toFixed(1)+'/10','forecast '+points.timing.toFixed(1)+'/10',
       'provider '+points.access+'/10'].join(' · ')+'. This is a check order. Confirm access and grooming before driving.'));
     el.append(links,why);

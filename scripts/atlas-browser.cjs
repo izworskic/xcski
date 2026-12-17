@@ -216,6 +216,27 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
       assert.equal(new URL(page.url()).hash,'#'+first+',MN-hyland');
     }
   }
+  // Replay a thin-cover morning in Grayling. The operator still decides.
+  const dry=await ctx.newPage();
+  await dry.route('**/api/xc-model?state=michigan',route=>{
+    const rows=['hanson','forbush','hartwick'].map(id=>({id,current:{...payload('michigan').rows[0].current,depth:0,snow24:0,snow72:0,snowScore:0}}));
+    return route.fulfill({json:{...payload('michigan'),rows}});
+  });
+  await dry.route('**/api/xc-snow?state=MI',route=>route.fulfill({json:{
+    state:'MI',dates:[new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(new Date())],
+    rows:[{lat:44.66,lon:-84.71,name:'Fixture station',days:[[0,0]]}]
+  }}));
+  await dry.goto(baseURL);
+  await dry.fill('#ski-start','Grayling');
+  await dry.click('.ski-submit');
+  await dry.locator('.ski-choice').first().waitFor({timeout:6000});
+  const first=await dry.locator('.ski-choice').first().innerText();
+  assert.match(first,/Forbush Corner Nordic/);
+  assert.match(first,/Check whether the crew/);
+  assert.doesNotMatch(first,/in in /);
+  assert.equal(await dry.locator('#xc-verdict').getAttribute('data-state'),'caution');
+  await dry.screenshot({path:path.join(outDir,'mi-thin.png')});
+  await dry.close();
   stale=fail=true;
   for(const [tag,dir] of routes){
     await page.goto(baseURL+dir);
