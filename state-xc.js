@@ -98,7 +98,7 @@
   function renderRows(rows, filter='all') {
     if (!root) return;
     let candidates = rows.filter(r => filterTrail(r, filter));
-    if (filter === 'all') candidates = candidates.filter(r => !(r.live?.decisionEligible && r.live.openState === 'closed'));
+    if (filter === 'all' || document.body.dataset.atlas) candidates = candidates.filter(r => !(r.live?.decisionEligible && r.live.openState === 'closed'));
     const shown = candidates.sort((a,b) => {
       const aOpen = a.live?.decisionEligible && a.live.openState === 'open' ? 1 : 0;
       const bOpen = b.live?.decisionEligible && b.live.openState === 'open' ? 1 : 0;
@@ -160,7 +160,7 @@
           return;
         }
       }
-      if (status) status.textContent='Live winter board';
+      if (status) status.textContent='Snow model';
       const updated = XC_MODEL.stamp(modelPayload);
       const liveCount = (liveLayer.payload.records || []).filter(r=>r.decisionEligible).length;
       const pending = (liveLayer.payload.providers || []).filter(p=>p.status==='permission-pending').length;
@@ -173,8 +173,10 @@
       }));
     } catch (error) {
       console.warn(`${ctx.state} XC board unavailable:`, error);
-      if (status) status.textContent='Live board unavailable';
-      root.innerHTML='<div class="state-empty"><strong>The live intelligence layer could not load.</strong><p>Use the static trail directory and official status links below. Stale values are not substituted.</p></div>';
+      if (status) status.textContent='Model unavailable';
+      if(fresh)fresh.textContent='Use local reports while current snow estimates are unavailable.';
+      root.parentElement.querySelector('.state-filters')?.setAttribute('hidden','');
+      root.innerHTML='<div class="state-empty"><strong>Check grooming directly.</strong><p>Use the static trail directory and official status links below. Stale values are not substituted.</p></div>';
     }
   }
 

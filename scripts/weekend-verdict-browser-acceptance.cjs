@@ -275,6 +275,7 @@ async function main() {
     await slowPage.screenshot({ path: path.join(outDir, 'xc-map-slow-device-360.png'), fullPage: false });
     await slowContext.close();
 
+    report.hubs = await require('./atlas-browser.cjs')(browser,baseUrl,outDir);
     report.result = 'PASS';
   } catch (error) {
     report.result = 'FAIL';

@@ -1,0 +1,164 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+
+const states={
+  michigan:['forbush','vasa','abr','hickory'],
+  minnesota:['hyland','wirth','battlecreek','elmcreek'],
+  wisconsin:['ninemile','iola','birkie','lapham']
+};
+// Synthetic values only. Exercise the exact shipped clients without analytics, ads or an upstream weather request.
+function payload(state,stale){
+  const date=Date.now()-(stale?1200000:30000);
+  return {state,generatedAt:new Date(date).toISOString(),cache:{freshSeconds:600},rows:states[state].map((id,i)=>({
+    id,delta:3,current:{depth:6+i,snow24:i,snow72:2+i,snowTomorrow:1,temp:27,maxToday:29,minToday:16,snowScore:63,
+      surface:{label:'Fixture surface',detail:'Synthetic'},bestWindow:{label:'Morning',score:65,detail:'Synthetic'}},
+    storm:{signal:'none'},weekend:{available:true,betterDay:'Saturday',summary:'Synthetic weekend.',
+      saturday:{dailySnow:1,maxToday:29,snowScore:65},sunday:{dailySnow:1.5,maxToday:33,snowScore:51}}
+  }))};
+}
+module.exports=async function atlas(browser,baseURL,outDir,local=false){
+  const runs=[];
+  const routes=[['mi','',61],['wi','wisconsin/',51],['mn','minnesota/',60],['mw','midwest/',0]];
+  const ctx=await browser.newContext({reducedMotion:'reduce',viewport:{width:390,height:844}});
+  const errors=[];
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(7500);
+  page.on('pageerror',e=>errors.push(e.message));
+  let stale=false,fail=false;
+  const origin=new URL(baseURL).origin;
+  await ctx.route('**/*',async route=>{
+    const req=route.request(),u=new URL(req.url());
+    if(u.origin===origin){
+      const state=u.searchParams.get('state');
+      if(u.pathname==='/api/xc-model'){
+        if(fail&&state==='minnesota')return route.abort();
+        return route.fulfill({json:payload(state,stale)});
+      }
+      if(u.pathname==='/api/xc-live')return route.fulfill({json:{providers:[],records:[]}});
+      if(fail&&u.pathname.startsWith('/print-'))return route.abort();
+      if(local&&req.isNavigationRequest()){
+        const r=await route.fetch();
+        return route.fulfill({response:r,body:(await r.text()).replace(/ integrity="[^"]+"/g,'')});
+      }
+      return route.continue();
+    }
+    if(u.hostname==='unpkg.com'&&u.pathname.includes('leaflet')){
+      if(local&&/leaflet\.(js|css)$/.test(u.pathname))return route.fulfill({path:'/usr/share/javascript/leaflet/'+path.basename(u.pathname),headers:{'Access-Control-Allow-Origin':'*'}});
+      return route.continue();
+    }
+    if(!local&&!fail&&u.hostname==='tile.openstreetmap.org')return route.continue();
+    return route.abort();
+  });
+  const shot=name=>page.screenshot({path:path.join(outDir,name+'.png'),animations:'disabled'});
+  const loc=s=>page.locator(s);
+  for(const [tag,dir,pins] of routes){
+    await page.goto(baseURL+dir);
+    await loc('#compare').waitFor();
+    if(pins&&!local)await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-tile')].some(t=>t.naturalWidth>0),null,{timeout:22000});
+    if(tag==='mw')await loc('[data-period="1"]').waitFor();
+    for(const width of [360,390,768,1440]){
+      await page.setViewportSize({width,height:width<600?844:1000});
+      await page.waitForTimeout(225);
+      const result=await page.evaluate(()=>({
+        overflow:document.documentElement.scrollWidth-innerWidth,
+        pins:document.querySelectorAll('.leaflet-marker-icon').length,
+        actions:[...document.querySelectorAll('.atlas-chips button,.atlas-tools a,.atlas-tools button,.atlas-actions a')].filter(e=>e.offsetWidth).map(e=>Math.round(e.getBoundingClientRect().height)),
+        firstAction:document.querySelector('#atlas-search').getBoundingClientRect().bottom,
+        plate:performance.getEntriesByType('resource').some(r=>r.name.includes('/print-')&&r.decodedBodySize>0)
+      }));
+      assert.equal(result.pins,pins,tag+' pin count');
+      assert.equal(result.overflow,0,tag+' overflow at '+width);
+      assert.ok(Math.min(...result.actions)>=44,tag+' touch height at '+width);
+      assert.ok(result.firstAction<520&&result.plate,tag+' first screen');
+      runs.push({tag,width,...result});
+      await shot(tag+'-'+width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.addScriptTag({content:require('axe-core').source});
+    const findings=await page.evaluate(async()=>{
+      const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+      return r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target,v.nodes[0].failureSummary]);
+    });
+    assert.deepEqual(findings,[],tag+' accessibility '+JSON.stringify(findings).slice(0,760));
+    if(tag==='mw'){
+      const value=loc('[data-state-pulse="michigan"] b');
+      for(const [i,num] of [[0,'1.5'],[1,'7.5'],[2,'2.5'],[0,'1.5']]){
+        await loc('[data-period="'+i+'"]').click();
+        assert.equal(await value.textContent(),num+' in');
+      }
+    }else if(tag==='mi'){
+      for(const id of ['forbush','vasa','forbush']){
+        await loc('#xc-trail').selectOption(id);
+        assert.match(await loc('#xc-trail-profile').getAttribute('href'),new RegExp(id));
+        assert.equal(await loc('#xc-report').inputValue(),'unknown');
+        await loc('#xc-report').selectOption('open');
+      }
+      await loc('#xc-trail').selectOption('');
+      assert.equal(await loc('#xc-report').inputValue(),'unknown');
+    }else{
+      const steps=tag==='wi'?[['central','ninemile'],['northwest-birkie','birkie'],['central','ninemile']]:
+        [['hyland','hyland'],['wirth','wirth'],['hyland','hyland']];
+      for(const [place,id] of steps){
+        await loc('[data-place="'+place+'"]').click();
+        assert.equal(await loc('#atlas-trail').inputValue(),id);
+        assert.equal(await loc('.chosen-pin').getAttribute('data-trail-id'),id);
+        assert.equal(await loc('#atlas-profile').getAttribute('href'),'/'+dir+'trails/'+id+'/');
+      }
+      const other=tag==='wi'?'lapham':'wirth';
+      await loc('[data-trail-id="'+other+'"]').evaluate(el=>el.click());
+      assert.equal(await loc('#atlas-trail').inputValue(),other);
+      await loc('#atlas-extent').click();
+      assert.equal(await loc('#atlas-trail option').count(),pins);
+    }
+    await loc('#atlas-search').click();
+    const input=loc('#xc-find input');
+    assert(await input.evaluate(e=>e===document.activeElement));
+    await input.fill('ZZZZ');
+    assert.match(await loc('#xc-find output').textContent(),/No match/);
+    await loc('#xc-find [name=area]').selectOption('MN');
+    await input.fill('Bloomington');
+    await input.press('Enter');
+    assert.equal(await loc('#xc-find a:focus').getAttribute('href'),'/minnesota/trails/hyland/');
+    await page.keyboard.press('Escape');
+    await loc('[data-pair-jump]').click();
+    await loc('#pair-0').selectOption('MN-hyland');
+    await loc('#pair-1').selectOption('WI-lapham');
+    await page.waitForFunction(()=>location.hash==='#MN-hyland,WI-lapham');
+    await loc('#compare').scrollIntoViewIfNeeded();
+    await shot(tag+'-pair');
+    await page.reload();
+    assert.equal(await loc('#pair-0').inputValue(),'MN-hyland');
+    assert.equal(await loc('#pair-1').inputValue(),'WI-lapham');
+    assert.equal(await loc('.pair-read .ski-source-link').first().getAttribute('href'),'https://www.threeriversparks.org/page/trail-conditions-cross-country-skiing');
+  }
+  stale=fail=true;
+  for(const [tag,dir] of routes){
+    await page.goto(baseURL+dir);
+    await loc('#compare').waitFor();
+    await page.waitForTimeout(250);
+    assert.equal(await loc('#compare .atlas-metrics').count(),0);
+    if(tag!=='mn')assert.match(await loc('#compare').innerText(),/Older model/);
+    if(tag==='wi'||tag==='mn'){
+      assert.ok(await loc('#atlas-source').isVisible());
+      await loc('#atlas-extent').click();
+      assert.match(await loc('#map-note').innerText(),/missing|unavailable/i);
+    }
+    if(tag==='mw')assert.equal(await loc('[data-state-pulse] b').count(),0);
+    await shot(tag+'-failure');
+  }
+  assert.deepEqual(errors,[]);
+  await ctx.close();
+  const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:844}});
+  await plain.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  const p=await plain.newPage();
+  for(const [tag,dir,n] of routes){
+    await p.goto(baseURL+dir);
+    assert.equal(await p.locator('.atlas-line nav a').count(),4);
+    assert.equal(await p.locator(tag==='mw'?'.atlas-destination':tag==='mi'?'.xc-profile':'.state-trail-card').count(),n||3);
+    assert(!await p.locator('#atlas-search').isVisible());
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  }
+  await plain.close();
+  return {screens:runs,success:true,source:'synthetic comparison values',tiles:local?'offline':'real'};
+};

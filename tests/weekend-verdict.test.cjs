@@ -24,7 +24,8 @@ test("structured data and sitemap match the complete 61-trail statewide page", (
   assert.equal(schemaTrails.numberOfItems, 61);
   assert.equal(schemaTrails.itemListElement.length, 61);
   assert.deepEqual(schemaTrails.itemListElement.map(entry => entry.item.url.split("/").filter(Boolean).at(-1)), trailIds);
-  assert.equal(schemaPage.dateModified, "2026-12-16");
+  assert.equal(schemaPage.dateModified, "2026-12-17");
+  assert.ok(sitemap.includes("<loc>https://xcski.chrisizworski.com/</loc><lastmod>2026-12-17</lastmod>"));
   assert.match(sitemap, /<lastmod>2026-12-16<\/lastmod>/);
 });
 

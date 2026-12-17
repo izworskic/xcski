@@ -5,7 +5,7 @@ const VALID_STATES = new Set(['michigan','wisconsin','minnesota']);
 const CHUNK_SIZE = 40;
 
 const round = (value, digits = 2) => {
-  if (!Number.isFinite(Number(value))) return null;
+  if (value == null || typeof value === "boolean" || String(value).trim() === "" || !Number.isFinite(Number(value))) return null;
   const p = 10 ** digits;
   return Math.round(Number(value) * p) / p;
 };

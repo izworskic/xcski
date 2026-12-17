@@ -140,11 +140,11 @@
       const source = operatorSource(trail);
       if (source && source.href) {
         operatorLink.href = source.href;
-        operatorLink.textContent = source.textContent.trim() || "Open operator status source";
+        operatorLink.textContent = "Check local trail status ↗";
         operatorLink.hidden = false;
         operatorNote.textContent = /nordicpulse/i.test(source.href)
-          ? "Nordic Pulse is linked only. No machine-readable Nordic Pulse status is ingested."
-          : "This is a source link, not an ingested live report. Check its date, trail and technique.";
+          ? "Open Nordic Pulse to see which loops were groomed and when."
+          : "Check the report date, your loop and whether the groomer set tracks or packed a skate lane.";
       } else {
         operatorLink.hidden = true;
         operatorNote.textContent = "No dedicated current-status link is registered for this trail. Check the land manager before traveling.";
@@ -267,6 +267,7 @@
       if (!trail) return false;
       const changed = selectedTrailId !== trailId;
       selectedTrailId = trailId;
+      win.dispatchEvent(new win.CustomEvent('atlas-selection',{detail:trailId}));
       trailSelect.value = trailId;
       if (changed) resetEvidence();
       selectedTrailNode.textContent = trail.name + " · " + trail.town;
@@ -295,7 +296,18 @@
       return selectTrail(trailId, options);
     };
 
-    trailSelect.addEventListener("change", function () { win.XC_SELECT_TRAIL(trailSelect.value, { fromMarker: false }); });
+    win.XC_CLEAR_TRAIL = function () {
+      selectedTrailId = trailSelect.value = "";
+      win.dispatchEvent(new win.CustomEvent('atlas-selection',{detail:""}));
+      selectedTrailNode.textContent = "Pick a trail above to open its local source.";
+      operatorLink.hidden = profileLink.hidden = true;
+      operatorNote.textContent = "Check the local source for this trail.";
+      if (map) map.closePopup();
+      resetEvidence();
+      renderAll();
+      renderModel();
+    };
+    trailSelect.addEventListener("change", function () { if (!trailSelect.value) return win.XC_CLEAR_TRAIL(); win.XC_SELECT_TRAIL(trailSelect.value, { fromMarker: false }); });
     [reportSelect, reportTime, operatorCurrent, forecastCheck].forEach(function (control) {
       control.addEventListener("change", renderAll);
     });

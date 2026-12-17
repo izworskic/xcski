@@ -70,3 +70,29 @@ test('cache age uses model generation time and the provider freshness contract',
     assert.match(stamp({...example,...change},now),/unverified/);
   }
 });
+
+test('only the four Nordic hubs use the new map and pair UI, and each sitemap matches the actual revision',()=>{
+  const js=read('ski-atlas.js');
+  const catalog=JSON.parse(js.match(/\nstartSkiAtlas\((\[.*\])\);/)[1]);
+  assert.equal(catalog.length,172);
+  assert.equal(new Set(catalog.map(t=>t.code+'-'+t.id)).size,172);
+  for(const t of catalog){
+    assert(urls.includes('https://xcski.chrisizworski.com'+t.path));
+    assert.equal(new URL(t.url).protocol,'https:');
+    assert(read(t.path.slice(1)+'index.html').includes(t.url.replaceAll('&','&amp;')));
+    if(t.code!=='MI')assert(urls.includes('https://xcski.chrisizworski.com/'+t.path.split('/')[1]+'/regions/'+t.area+'/'));
+  }
+  const pages=new Set(['','wisconsin/','minnesota/','midwest/']);
+  for(const url of urls){
+    const path=new URL(url).pathname.slice(1);
+    const html=read(path+'index.html');
+    assert.equal(html.includes('src="/ski-atlas.js"'),pages.has(path));
+    if(!pages.has(path))continue;
+    assert.equal((html.match(/<h1>/g)||[]).length,1);
+    assert.equal((html.match(/id="xc-find"/g)||[]).length,1);
+    assert.equal((html.match(/id="compare"/g)||[]).length,1);
+    assert.match(html,/"dateModified":"2026-12-17"/);
+    assert(read(path+'sitemap.xml').includes('<loc>'+url+'</loc><lastmod>2026-12-17</lastmod>'));
+  }
+  assert.doesNotMatch(js,/localStorage|sessionStorage|gtag\(|geolocation|document\.cookie/);
+});

@@ -254,14 +254,16 @@
       else {
         const filters = document.querySelector(".ski-board-filters");
         if (filters) filters.hidden = false;
-        setState("Live statewide winter board");
+        setState("Snow model");
         render(rows, "all");
       }
     } catch (error) {
       console.warn("Michigan Nordic Board unavailable:", error);
-      setState("Live board temporarily unavailable");
+      setState("Model unavailable");
+      document.querySelector(".ski-board-filters")?.setAttribute("hidden","");
+      for(const id of ["ski-board-freshness","ski-board-filter-label"])document.getElementById(id)?.setAttribute("hidden","");
       const list = document.getElementById("ski-board-list");
-      if (list) list.innerHTML = '<div class="ski-preseason"><strong>The live intelligence layer could not load.</strong><p>The trail directory and official status links remain available below. The engine does not substitute stale values.</p><a href="#map">Use the trail map</a></div>';
+      if (list) list.innerHTML = '<div class="ski-preseason"><strong>Use a local report for now.</strong><p>The trail directory and official status links remain available below. The engine does not substitute stale values.</p><a href="#map">Use the trail map</a></div>';
     }
   }
 
