@@ -166,6 +166,26 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     if(tag==='mw')assert.equal(await loc('[data-state-pulse] b').count(),0);
     await shot(tag+'-failure');
   }
+  // If tiles fail late, the warning above the focused native selector must not shift it.
+  await page.setViewportSize({width:768,height:960});
+  let rejectTiles;
+  const pendingTiles=new Promise(resolve=>{rejectTiles=resolve});
+  await page.route('https://tile.openstreetmap.org/**',async r=>{
+    await pendingTiles;
+    return r.abort();
+  });
+  await page.goto(baseURL,{waitUntil:'domcontentloaded'});
+  const choice=loc('#xc-trail');
+  await choice.focus();
+  await choice.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.evaluate(()=>document.fonts.ready);
+  const top=()=>choice.evaluate(el=>el.getBoundingClientRect().top+window.scrollY);
+  const beforeFailure=await top();
+  rejectTiles();
+  await page.waitForFunction(()=>document.getElementById('xc-map-fallback').innerText.includes('Map tiles could not be loaded'));
+  assert(Math.abs(await top()-beforeFailure)<2,'Michigan tablet selector moved on tile failure');
+  assert(await choice.evaluate(el=>el===document.activeElement));
+  await shot('mi-selector-768');
   assert.deepEqual(errors,[]);
   await ctx.close();
   const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:844}});
