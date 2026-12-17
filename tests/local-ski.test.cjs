@@ -50,7 +50,15 @@ gate('Observed daily snow, depth and missing values',15,()=>{
   const rows=stations(raw,'MI');
   assert.equal(stations(raw,'WI').length,0);
   const p={rows,state:'MI',dates};
-  assert.equal(X.station(home,p,now).depth,null);
+  assert.equal(X.station(home,p,now).depth,4.5);
+  assert.equal(X.station(home,p,now).depthRef.date,dates[0]);
+  assert.equal(X.station(home,p,now).snowRef.date,dates[1]);
+  const both={...p,rows:[...rows,{name:'Other',lat:home.lat+.01,lon:home.lon,days:[[null,null],[7,null]]}]};
+  const separate=X.station(home,both,now);
+  assert.equal(separate.depthRef.name,'Other');
+  assert.equal(separate.snowRef.name,'Check');
+  assert.equal(separate.depth,7);
+  assert.equal(X.station(home,{...p,rows:[{...rows[0],days:[[null,'T'],[null,2]]}]},now).depth,null);
   assert.equal(X.station(home,p,now).snow,2.2);
   assert.equal(X.station(home,p,Date.parse('2026-12-20T12:00Z')),null);
   assert.equal(X.station({...home,lat:44},p,now),null);

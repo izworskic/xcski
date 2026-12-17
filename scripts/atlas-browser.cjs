@@ -165,6 +165,17 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
       await loc('#atlas-extent').click();
       assert.equal(await loc('#atlas-trail option').count(),pins);
     }
+    if(tag==='mi'){
+      await ctx.grantPermissions(['geolocation'],{origin});
+      await ctx.setGeolocation({latitude:43.59,longitude:-83.89});
+      await loc('#ski-gps').click();
+      await loc('.ski-choice').first().waitFor();
+      assert.match(await loc('#ski-title').textContent(),/your location/);
+      assert.match(await loc('#ski-list').textContent(),/Midland City Forest/);
+      assert(!page.url().includes('43.59'));
+      await loc('#ski-close').click();
+      await ctx.clearPermissions();
+    }
     await loc('#atlas-search').click();
     const input=loc('#xc-find input');
     assert(await input.evaluate(e=>e===document.activeElement));
@@ -270,9 +281,16 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
   // Keep external station coverage separate from deterministic fixtures. A
   // regional outage must not prevent shipping working directory links.
   const stations={};
+  const {station,state:statesByCode}=require('../xc-local.js');
+  const catalog=require('../api/_xc-registry.cjs').states;
   if(!local)for(const state of ['MI','WI','MN']){
     const res={setHeader(){},status(n){this.code=n;return this},json(body){
+      const observations=catalog[statesByCode[state]].trails.map(t=>station({...t,code:state},body));
       stations[state]={status:this.code,dates:body.dates,count:body.rows?.length,
+        totalTrails:observations.length,
+        withBoth:observations.filter(r=>r?.depthRef&&r.snowRef).length,
+        withGround:observations.filter(r=>r?.depthRef).length,
+        withSnowfall:observations.filter(r=>r?.snowRef).length,
         ground:body.rows?.filter(r=>r.days.some(d=>d[0]!==null)).length,
         snowfall:body.rows?.filter(r=>r.days.some(d=>d[1]!==null)).length};
     }};

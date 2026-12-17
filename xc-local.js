@@ -18,7 +18,7 @@
     const rows=[];
     for(const r of p.rows){
       const distance=miles(t,r);
-      if(!(distance<=20))continue;
+      if(!(distance<=20)||!Array.isArray(r.days))continue;
       for(const [i,date] of p.dates.entries()){
         if(date!==today&&date!==yesterday)continue;
         const [depth,snow]=r.days?.[i]||[];
@@ -26,7 +26,11 @@
         rows.push({depth,snow,date,name:r.name,distance});
       }
     }
-    return rows.sort((a,b)=>b.date.localeCompare(a.date)||a.distance-b.distance)[0]||null;
+    rows.sort((a,b)=>b.date.localeCompare(a.date)||a.distance-b.distance);
+    const depthRef=rows.find(r=>r.depth==='T'||valid(r.depth));
+    const snowRef=rows.find(r=>r.snow==='T'||valid(r.snow));
+    if(!depthRef&&!snowRef)return null;
+    return {depth:depthRef?.depth??null,snow:snowRef?.snow??null,depthRef,snowRef};
   }
   function evidence(t,data={}){
     const {readings,models,reports}=data[t.code]||{};
@@ -134,8 +138,12 @@
   const milesText=n=>n<1?'<1 mi':Math.round(n)+' mi';
   function observation(obs){
     if(!obs)return 'No station reading within 20 mi for today or yesterday.';
-    const day=new Date(obs.date+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
-    return 'Station · '+day+' · '+obs.name+' · '+milesText(obs.distance)+' from trail';
+    const label=r=>{
+      const day=new Date(r.date+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+      return day+' · '+r.name+' · '+milesText(r.distance)+' from trail';
+    };
+    if(obs.depthRef===obs.snowRef)return 'Station · '+label(obs.depthRef);
+    return [obs.snowRef&&'Snowfall · '+label(obs.snowRef),obs.depthRef&&'Ground · '+label(obs.depthRef)].filter(Boolean).join(' / ');
   }
   root.XC_LOCAL={...api,load,observation,milesText};
   const slot=document.querySelector('[data-spot]');

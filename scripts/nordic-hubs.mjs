@@ -63,7 +63,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
         <details id="ski-method"><summary>How we sort these trails</summary>
           <p>Start with your radius and trail features. Distance gets 40 points, natural cover 30, new snow 10, weather for your day 10 and a dated provider update up to 10. We set aside eligible closure reports. Unknown readings earn no evidence points. If snow and provider data are unavailable, the closest trails come first.</p>
           <p>${code==='MI'||code==='MW'?'Midland City Forest and Pine Haven have local park links and station checks only. ':''}Distances are straight lines from a town marker, trail or your device. A lake or river may mean a much longer drive. Your starting point stays on this page. Confirm the winter lot in Google Maps.</p>
-          <p>We use the nearest reporting ACIS station within 20 miles on the most recent of today and yesterday. Daily snow and ground depth are station measurements. Open-Meteo estimates natural snow at the trail. The groomed base can be very different, especially on snowmaking loops.</p>
+          <p>We check each reading separately at ACIS stations within 20 miles. We use today’s closest report or yesterday’s if none have come in. Daily snow and ground depth are station measurements. Open-Meteo estimates natural snow at the trail. The groomed base can be very different, especially on snowmaking loops.</p>
         </details>
       </div>
     </section>`;
@@ -82,7 +82,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
   function comparison(code){
     return fieldNote(code)+`<section class="atlas-pair" id="compare" hidden data-no-ads>
       <div class="atlas-pair-title"><h2 tabindex="-1">Compare two trails</h2><a id="pair-link" href="#compare">Bookmark link</a></div>
-      <p>Start with one trail. We’ll look for a backup within 30 miles. Save the pair for your next trip.</p>
+      <p>Choose a trail for a backup within 30 straight-line miles when available. Save the pair for your next trip.</p>
       <p class="atlas-note" id="pair-hint"></p><div class="pair-grid">${['First','Second'].map((x,i)=>`<div><label>${x} trail<select id="pair-${i}"></select></label><div class="pair-read" aria-live="polite"></div></div>`).join('')}</div>
       <p class="atlas-note">Modeled natural snow can differ from the groomed base. Check each operator’s latest report for open loops.</p>
     </section>`;
