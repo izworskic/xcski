@@ -16,7 +16,7 @@ body[data-atlas=MW]{--sky:#e1efef;--art:url('/print-MW.svg');--pine:#143c50;--mi
 [data-atlas] a{text-underline-offset:3px}
 [data-atlas] button,[data-atlas] select{cursor:pointer}
 [data-atlas] h2:not(.leaflet-popup *){font:700 clamp(24px,2.4vw,34px)/1.1 var(--serif);letter-spacing:-.032em;color:var(--ink)}
-[data-atlas] :is(.atlas-line,.atlas-tools,.atlas-banner,.atlas-pair,main.state-wrap,main.midwest-wrap,.xc-map-decision,.bar .wrap,.xc-find,main.wrap) {
+[data-atlas] :is(.atlas-line,.atlas-tools,.atlas-banner,main.state-wrap,main.midwest-wrap,.xc-map-decision,.bar .wrap,.xc-find,main.wrap) {
   width:min(var(--max),100% - 2 * var(--edge));margin-inline:auto;max-width:none;padding-inline:0;
 }
 .atlas-line,.atlas-tools,.atlas-sign,.atlas-line nav,.atlas-tools>*,
@@ -90,7 +90,7 @@ body[data-atlas] :is(.state-map,#map){border-radius:12px;isolation:isolate;borde
 .state-xc-marker span{background:var(--pine)}
 .chosen-pin span{background:#bd3f19;box-shadow:0 0 0 5px #fff,0 0 0 7px #b34729}
 [data-atlas] .leaflet-popup-content a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#0d5258}
-body[data-atlas] .atlas-pair {margin-block:26px;padding:clamp(16px,2.5vw,32px);background:var(--mist);border-top:4px solid var(--pine);scroll-margin-top:12px}
+body[data-atlas] .atlas-pair {width:min(var(--max),100% - 2 * var(--edge));margin:26px auto;padding:clamp(14px,2vw,28px);background:var(--mist);border-top:4px solid var(--pine);scroll-margin-top:12px}
 body[data-atlas] main .atlas-pair{width:100%}
 .atlas-pair p{margin:4px 0 12px}
 .atlas-pair p:last-child{margin:14px 0 0}
@@ -190,7 +190,7 @@ body[data-atlas] .xc-map-column #map {height:clamp(440px,61vh,680px);min-height:
   body[data-atlas] .xc-map-column #map{height:400px}
   .atlas-reading{flex-wrap:wrap;gap:2px}
   .atlas-reading a{margin:0}
-  body[data-atlas] .atlas-pair{padding:13px;margin-block:16px}
+  body[data-atlas] .atlas-pair{margin-block:16px}
   .atlas-pair-title{align-items:start}
   .atlas-pair p{font-size:14px}
   .pair-grid{gap:11px}
@@ -232,7 +232,6 @@ body[data-atlas] .atlas-chips button{padding-inline:9px}
   body[data-atlas] .atlas-pair-title h2{font-size:22px}
   .atlas-state [data-state-pulse]{font-size:13px}
 }
-body[data-atlas] main .atlas-pair,body[data-atlas] .atlas-pair{padding:clamp(14px,2vw,28px)}
 .atlas-state .atlas-destinations{margin-inline:18px;border-top:1px solid var(--rule)}
 .atlas-destinations summary{font-size:14px;color:var(--pine)}
 .atlas-destinations .atlas-places{margin:0}

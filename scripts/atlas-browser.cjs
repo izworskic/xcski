@@ -126,6 +126,7 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     await loc('#pair-1').selectOption('WI-lapham');
     await page.waitForFunction(()=>location.hash==='#MN-hyland,WI-lapham');
     await loc('#compare').scrollIntoViewIfNeeded();
+    assert(await loc('#compare').evaluate(el=>parseFloat(getComputedStyle(el).paddingInlineStart)>=12 && el.scrollWidth<=el.clientWidth));
     await shot(tag+'-pair');
     await page.reload();
     assert.equal(await loc('#pair-0').inputValue(),'MN-hyland');
