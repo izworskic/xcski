@@ -121,7 +121,14 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     await input.press('Enter');
     assert.equal(await loc('#xc-find a:focus').getAttribute('href'),'/minnesota/trails/hyland/');
     await page.keyboard.press('Escape');
-    await loc('[data-pair-jump]').click();
+    const compare=loc('button[data-pair-jump]');
+    await compare.click();
+    const atPair=()=>loc('#compare h2').evaluate(el=>el===document.activeElement &&
+      el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<innerHeight/2);
+    assert(await atPair(),tag+' compare focuses the visible pair');
+    await compare.focus();
+    await compare.press('Enter');
+    assert(await atPair(),tag+' keyboard returns to the same comparison');
     await loc('#pair-0').selectOption('MN-hyland');
     await loc('#pair-1').selectOption('WI-lapham');
     await page.waitForFunction(()=>location.hash==='#MN-hyland,WI-lapham');
@@ -132,6 +139,17 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     assert.equal(await loc('#pair-0').inputValue(),'MN-hyland');
     assert.equal(await loc('#pair-1').inputValue(),'WI-lapham');
     assert.equal(await loc('.pair-read .ski-source-link').first().getAttribute('href'),'https://www.threeriversparks.org/page/trail-conditions-cross-country-skiing');
+    if(tag!=='mw'){
+      const [field,id,first]=tag==='mi'?['#xc-trail','vasa','MI-vasa']:
+        tag==='wi'?['#atlas-trail','lapham','WI-lapham']:['#atlas-trail','wirth','MN-wirth'];
+      if(tag==='wi')await loc('#atlas-extent').click();
+      await loc(field).selectOption(id);
+      await loc('button#atlas-vs').click();
+      assert(await atPair(),tag+' chosen trail focuses comparison');
+      assert.equal(await loc('#pair-0').inputValue(),first);
+      assert.equal(await loc('#pair-1').inputValue(),'MN-hyland');
+      assert.equal(new URL(page.url()).hash,'#'+first+',MN-hyland');
+    }
   }
   stale=fail=true;
   for(const [tag,dir] of routes){
@@ -148,6 +166,32 @@ module.exports=async function atlas(browser,baseURL,outDir,local=false){
     if(tag==='mw')assert.equal(await loc('[data-state-pulse] b').count(),0);
     await shot(tag+'-failure');
   }
+  // If tiles fail late, the warning above the focused native selector must not shift it.
+  await page.setViewportSize({width:768,height:960});
+  let rejectTiles;
+  const pendingTiles=new Promise(resolve=>{rejectTiles=resolve});
+  // A pending tile holds the load event. Never wait on that event or font readiness here.
+  const failSafe=setTimeout(rejectTiles,6000);
+  await page.route('https://tile.openstreetmap.org/**',async r=>{
+    await pendingTiles;
+    return r.abort();
+  });
+  await page.goto(baseURL,{waitUntil:'domcontentloaded'});
+  const choice=loc('#xc-trail');
+  await choice.focus();
+  await choice.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.waitForFunction(()=>document.activeElement===document.getElementById('xc-trail'));
+  const top=()=>choice.evaluate(el=>el.getBoundingClientRect().top+window.scrollY);
+  const beforeFailure=await top();
+  clearTimeout(failSafe);
+  const warning=loc('#xc-map-fallback');
+  const initialWarning=await warning.innerText();
+  rejectTiles();
+  assert.doesNotMatch(initialWarning,/Map tiles could not be loaded/);
+  await page.waitForFunction(()=>document.getElementById('xc-map-fallback').innerText.includes('Map tiles could not be loaded'));
+  assert(Math.abs(await top()-beforeFailure)<2,'Michigan tablet selector moved on tile failure');
+  assert(await choice.evaluate(el=>el===document.activeElement));
+  await shot('mi-selector-768');
   assert.deepEqual(errors,[]);
   await ctx.close();
   const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:844}});

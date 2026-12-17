@@ -338,7 +338,7 @@
           layer.on("tileerror", function () {
             if (loadedTiles === 0) {
               mapFallback.hidden = false;
-              mapFallback.textContent = "Map tiles could not be loaded. The native trail selector and 61 trail entries below remain usable; map location display is unavailable.";
+              mapFallback.textContent = "Map tiles could not be loaded. Choose a trail below.";
             }
           });
         }
@@ -346,7 +346,7 @@
       win.setTimeout(function () {
         if (loadedTiles === 0) {
           mapFallback.hidden = false;
-          mapFallback.textContent = "Map tiles did not confirm a successful load. Use the native trail selector and 61 trail entries below.";
+          mapFallback.textContent = "Map tiles could not be loaded in time. Use the list.";
         }
       }, 10000);
     }
