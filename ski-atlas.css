@@ -253,3 +253,13 @@ body[data-atlas] :is(#atlas-vs,#atlas-near){color:var(--pine);display:inline-fle
   .atlas-reading i{display:none}
   .atlas-state [data-state-pulse]{padding:8px 10px}
 }
+
+
+@media (scripting:none) {
+  body[data-atlas] :is(.bar,#map,.atlas-mapped,.atlas-mi-control,.xc-weekend-controls,
+    .state-board-head,.state-filters,#state-live-board,#ski-board-list,.ski-board-filters,
+    .ski-board-state,.ski-board-freshness,.ski-board-filter-label,.midwest-radar-panel,
+    .atlas-map-caption,.xc-evidence-grid,.atlas-reading,.xc-map-column .legend){display:none}
+  body[data-atlas] .atlas-explore{display:block}
+  body[data-atlas] .atlas-all{display:inline-flex}
+}

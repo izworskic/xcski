@@ -81,6 +81,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
       .replace('Open trail profile and source links ↗','Trail details and sources →')
       .replace('Operator / land-manager status','Grooming and access')
       .replace('This is a planning check based on your own source review, not a safety rating or an automated opening report.', 'Your check applies only to the trail and visit you choose.')
+      .replace("Map tiles are loading. If they do not appear, the 61 trail entries and operator links below remain usable; choose a trail from the selector.", "The trail directory below has links for all 61 trail systems.")
       .replace('Modeled snow: loading','Check local conditions')
       .replace('<div class="xc-check-fields">','<a id="atlas-vs" hidden>Compare this trail →</a><div class="xc-check-fields">')
       .replace('Loading snow intelligence…','Looking up the snow…')
@@ -157,7 +158,7 @@ export function buildHubs({states,trails,details,esc,prefix}) {
     const title=html.match(/<h1>.*?<\/h1>/)[0];
     const header=mast(code,title,finder);
     html=html.replace('<body',`<body data-atlas="${code}"`)
-      .replace('</head>',`<link rel="stylesheet" href="/ski-atlas.css"><noscript><style>body[data-atlas] :is(.bar,#map,.atlas-mapped,.atlas-mi-control,.xc-weekend-controls,.state-board-head,.state-filters,#state-live-board,#ski-board-list,.ski-board-filters,.ski-board-state,.ski-board-freshness,.ski-board-filter-label,.midwest-radar-panel){display:none}body[data-atlas] .atlas-explore{display:block}body[data-atlas] .atlas-all{display:inline-flex}</style></noscript></head>`)
+      .replace('</head>',`<link rel="stylesheet" href="/ski-atlas.css"></head>`)
       .replace('</body>','<script defer src="/ski-atlas.js"></script></body>')
       .replace(/<header class="(?:hero|state-top|midwest-top)">[\s\S]*?<\/header>/,()=>header)
       .replace(/<section class="(?:midwest|state)-hero">[\s\S]*?<\/section>/,'')
