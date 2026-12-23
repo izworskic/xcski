@@ -28,12 +28,13 @@ The 100-point sorting function is a design hypothesis. Subscores saturate at the
 | Distance | 40 | Linear from origin to zero at the chosen radius |
 | Nearby measured ground snow | 18 | Up to 8 inches |
 | Modeled natural depth | 12 | Up to 8 inches |
+| Snowmaking fallback | 12 within the 30 cover points | Only when both depths are below 2 inches. In that case the natural components total under 7.5, so the combined cover score stays under 30. No assumed base. |
 | Station snowfall | 6 | Up to 3 inches in its daily report |
 | Modeled recent snowfall | 4 | Up to 3 inches over 24 completed hours |
 | Trip day | 10 | Shared engine snow score for today or the selected weekend day |
 | Authorized dated provider record | 10 | Open 10, partial 4, unknown unscored, closure withheld |
 
-Withhold points for missing evidence. Display unknown, trace and measured zero distinctly. Break ties by distance and stable catalog ID. Never require a fourth choice. A snowmaking loop may be usable with little natural cover. The dedicated filter, report and thin-cover note are especially important for those trips. A station can sit outside a lake-effect band or at a different elevation. Only the operator can address a groomed base. The original Michigan confirmation rules remain in force.
+Withhold points for missing evidence. Display unknown, trace and measured zero distinctly. Break ties by distance and stable catalog ID. Never require a fourth choice. A snowmaking loop may be usable with little natural cover. The first live Grayling check put a natural trail with two zero-depth readings ahead of [Forbush](https://www.forbushcorner.com/). The 12-point fallback uses the shared engine’s existing thin-cover threshold. It offsets at most 30% of the selected radius in distance points. It cannot outrank a closure, expand the radius, or fire from a single reading. The dedicated filter, report and thin-cover note are especially important for those trips. A station can sit outside a lake-effect band or at a different elevation. Only the operator can address a groomed base. The original Michigan confirmation rules remain in force.
 
 ## Data and research
 
