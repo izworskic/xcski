@@ -13,7 +13,12 @@ test('every destination has a self canonical, consistent metadata and a local ne
     const path = new URL(url).pathname;
     const html = read(path.slice(1)+'index.html');
     assert(html.includes(`<link rel="canonical" href="${url}">`));
-    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    // The Michigan home page names its maker after the written title (owner decision, 2026-12-30).
+    // The written title is still what the schema, the social titles and the 60 character limit are checked against.
+    const published = html.match(/<title>([^<]+)<\/title>/)[1];
+    const byline = ' | Chris Izworski';
+    if (path === '/') assert(published.endsWith(byline), 'the home page title names its maker');
+    const title = path === '/' ? published.slice(0,-byline.length) : published;
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
     assert(graph.some(node => node['@id']===person && node['@type']==='Person'));
     const page = graph.find(node=>node.url===url && /^(WebPage|CollectionPage)$/.test(node['@type']));

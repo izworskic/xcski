@@ -151,7 +151,8 @@ function metadata(html,path,title,description) {
   const data = schema['@graph'] ? schema : {'@context':'https://schema.org','@graph':nodes};
   if (!schema['@graph']) delete page['@context'];
   html = html.replace(graphPattern,()=>`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`)
-    .replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(title)+'</title>');
+    // The Michigan home page names its maker after the written title. Social and schema titles stay as written.
+    .replace(/<title>[^<]*<\/title>/,()=>'<title>'+esc(path === '/' ? title+' | Chris Izworski' : title)+'</title>');
   for (const [key,value] of Object.entries({
     description,robots:'index,follow,max-image-preview:large',
     'og:title':title,'og:description':description,'og:image':origin+'/xc-coverage.png',
