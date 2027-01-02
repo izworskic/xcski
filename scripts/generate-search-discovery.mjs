@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -14,6 +14,17 @@ async function walk(dir) {
     else if (entry.isFile()) files.push(full);
   }
   return files;
+}
+
+// Add the editor profile after the regional generators finish rebuilding Michigan.
+await cp(path.join(root, 'chris-izworski'), path.join(out, 'chris-izworski'), {recursive: true});
+const michigan = path.join(out, 'sitemap.xml');
+const index = await readFile(michigan, 'utf8');
+const profile = `${host}/chris-izworski/`;
+if (!index.includes(`<loc>${profile}</loc>`)) {
+  if (!index.includes('</urlset>')) throw new Error('Missing Michigan URL set');
+  await writeFile(michigan, index.replace('</urlset>',
+    `<url><loc>${profile}</loc><lastmod>2027-01-02</lastmod></url>\n</urlset>`));
 }
 
 const sitemapFiles = (await walk(out))
@@ -47,7 +58,7 @@ for (const file of sitemapFiles) {
     urls.add(url);
   }
 }
-if (urls.size !== 222) throw new Error(`Expected 222 unique canonical XC URLs, found ${urls.size}`);
+if (urls.size !== 223) throw new Error(`Expected 223 unique canonical XC URLs, found ${urls.size}`);
 
 const today = new Date().toISOString().slice(0,10);
 const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapFiles.map(file => {

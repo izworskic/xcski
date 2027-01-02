@@ -90,7 +90,7 @@ if (!regionCss.includes('.region-decision')) fail('region decision styles missin
 
 const trailUrls=(sitemap.match(/<loc>https:\/\/xcski\.chrisizworski\.com\/trails\//g)||[]).length;
 const regionUrls=(sitemap.match(/<loc>https:\/\/xcski\.chrisizworski\.com\/regions\//g)||[]).length;
-if (trailUrls !== 61 || regionUrls !== 12 || (sitemap.match(/<loc>/g)||[]).length !== 74) fail('Michigan sitemap counts changed');
+if (trailUrls !== 61 || regionUrls !== 12 || (sitemap.match(/<loc>/g)||[]).length !== 75) fail('Michigan sitemap counts changed');
 for (const phrase of ['Groomed systems ski','Most systems skiing well','Everything skis, backcountry included','No base. Nothing to ski yet.','plain language skiability read']) if ((html+llms+boardJs+trailJs+regionJs+intelJs).toLowerCase().includes(phrase.toLowerCase())) fail(`unsupported skiability claim remains: ${phrase}`);
 if (!robots.includes('Sitemap: https://xcski.chrisizworski.com/sitemap.xml')) fail('robots sitemap owner changed');
 if (!html.includes('https://chrisizworski.com/tahquamenon-falls/?intent=xc#winter')) fail('Tahquamenon winter cross-link missing');
@@ -101,4 +101,4 @@ const mi=html.indexOf(marker), rs=html.lastIndexOf('<script>',mi), re=html.index
 if (mi<0||rs<0||re<0) fail('generated XC runtime script missing');
 try { new Function(html.slice(rs+8,re)); new Function(intelJs); new Function(boardJs); new Function(trailJs); new Function(regionJs); } catch (error) { fail('generated JavaScript invalid: '+error.message); }
 if (/localStorage|sessionStorage|document\.cookie|geolocation|getCurrentPosition|fingerprint/i.test(html+boardJs+trailJs+regionJs+intelJs)) fail('unexpected browser-state collection');
-console.log('XC statewide readiness: PASS — 61 audited trails, cached shared intelligence, 61 trail pages, 12 regional boards, and 74 sitemap URLs.');
+console.log('XC statewide readiness: PASS — 61 audited trails, cached shared intelligence, 61 trail pages, 12 regional boards, and 75 sitemap URLs.');

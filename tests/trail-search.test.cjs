@@ -21,7 +21,7 @@ test('every destination has a self canonical, consistent metadata and a local ne
     const title = path === '/' ? published.slice(0,-byline.length) : published;
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
     assert(graph.some(node => node['@id']===person && node['@type']==='Person'));
-    const page = graph.find(node=>node.url===url && /^(WebPage|CollectionPage)$/.test(node['@type']));
+    const page = graph.find(node=>node.url===url && (path === '/chris-izworski/' ? node['@type'] === 'ProfilePage' : /^(WebPage|CollectionPage)$/.test(node['@type'])));
     assert.equal(page.author['@id'],person);
     assert.equal(page.publisher['@id'],person);
     assert.equal(page.name,title.replaceAll('&amp;','&').replaceAll('&quot;','"'));
@@ -46,7 +46,7 @@ test('every destination has a self canonical, consistent metadata and a local ne
     }
   }
   assert.equal(checks,172);
-  assert.equal(titles.size,222);
+  assert.equal(titles.size,223);
   assert(read('trails/abr/index.html').includes('https://abrtrails.com/skiing/grooming-report/'));
   assert(read('minnesota/trails/hyland/index.html').includes('Three Rivers trail conditions'));
   assert(read('wisconsin/trails/lapham/index.html').includes('Lapham Peak ski information'));
