@@ -172,6 +172,8 @@ for(const t of trails.values()){
 const renderHub = buildHubs({states, trails:[...trails.values()], details, esc, prefix});
 const titles = new Set();
 for (const path of pages) {
+  // The editor profile owns its metadata and has no trail inventory.
+  if (path === '/chris-izworski/') continue;
   const code = path.startsWith('/wisconsin/') ? 'WI' : path.startsWith('/minnesota/') ? 'MN' : path.startsWith('/midwest/') ? '' : 'MI';
   let html = read(file(path));
   const [title,desc] = searchCopy(path,html,code);
